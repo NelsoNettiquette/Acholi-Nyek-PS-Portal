@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acholi-Nyek Primary School - School &amp; Admission Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      margin: 0;
+      background: #f4f6f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+      color: #fff;
+      padding: 16px 24px;
+      border-bottom: 4px solid #eab308;
+      position: relative;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .sync-pill {
+      font-size: 0.78rem;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      color: #fde047;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+    .menu-toggle-btn {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .menu-toggle-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .logo-box {
+      width: 66px; height: 66px; border-radius: 50%; background: #ffffff;
+      border: 3px solid #eab308; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .school-meta h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
+    .school-motto {
+      margin: 3px 0 4px; font-family: "Times New Roman", Georgia, Times, serif;
+      font-size: 0.88rem; font-weight: 700; color: #fde047;
+      letter-spacing: 0.8px; text-transform: uppercase;
+    }
+    .school-sub { margin: 0; font-size: 0.84rem; color: #dcfce7; }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      z-index: 40; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    aside.side-drawer {
+      position: fixed; top: 0; left: 0; width: 295px; max-width: 86vw; height: 100vh;
+      background: #0f172a; color: #e2e8f0; border-right: 4px solid #eab308;
+      z-index: 50; transform: translateX(-100%); transition: transform 0.22s ease;
+      display: flex; flex-direction: column; padding: 18px 16px; overflow-y: auto;
+    }
+    aside.side-drawer.open { transform: translateX(0); }
+    .drawer-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid #1e293b; margin-bottom: 14px;
+    }
+    .drawer-top h2 { margin: 0; font-size: 1rem; color: #fde047; }
+    .close-drawer-btn {
+      background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 6px; padding: 4px 9px; font-size: 0.85rem; cursor: pointer;
+    }
+    .nav-group-title {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #94a3b8; margin: 10px 4px 6px;
+    }
+    .nav-item-btn {
+      width: 100%; text-align: left; background: transparent; color: #e2e8f0;
+      border: 1px solid transparent; border-radius: 6px; padding: 10px 12px;
+      margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-item-btn:hover { background: #1e293b; border-color: #334155; }
+    .nav-item-btn.active { background: #15803d; color: #ffffff; border-color: #22c55e; }
+    .drawer-note {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid #1e293b;
+      font-size: 0.78rem; color: #94a3b8; line-height: 1.45;
+    }
+
+    .container { width: 100%; max-width: 1280px; margin: 20px auto; padding: 0 16px; flex: 1; }
+    .module-panel { display: none; }
+    .module-panel.active { display: block; }
+    .card {
+      background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.12rem; color: #14532d; }
+    .card h3 { margin: 14px 0 6px; font-size: 1rem; color: #0f172a; }
+    .card p.lead { margin: 0 0 14px; font-size: 0.88rem; color: #475569; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .field input, .field select, .field textarea { width: 100%; }
+    label.filter-label { font-size: 0.85rem; font-weight: 700; color: #334155; }
+    input, select, textarea, button {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.9rem;
+    }
+    button { background: #15803d; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #166534; }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #1e293b; }
+    button.danger { background: #b91c1c; padding: 5px 8px; font-size: 0.8rem; }
+    button.danger:hover { background: #991b1b; }
+
+    .status-banner {
+      font-size: 0.85rem; color: #14532d; background: #dcfce7;
+      border: 1px solid #86efac; padding: 6px 12px; border-radius: 6px; display: none;
+    }
+    .summary-strip { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; font-size: 0.86rem; }
+    .pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-family: "Times New Roman", Georgia, Times, serif; font-size: 0.92rem;
+    }
+    th, td { border: 1px solid #e2e8f0; padding: 7px; text-align: left; }
+    th { background: #f1f5f9; white-space: nowrap; }
+    .left-align { text-align: left; }
+    .center-align { text-align: center; }
+    .score-input { font-family: "Times New Roman", Georgia, Times, serif; width: 58px; padding: 5px; text-align: center; }
+    .section-select { font-family: "Times New Roman", Georgia, Times, serif; padding: 4px 6px; font-size: 0.85rem; }
+    .comment-cell { min-width: 155px; color: #334155; text-align: left; }
+
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .guide-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #f8fafc; }
+    .guide-box h3 { margin: 0 0 8px; font-size: 0.96rem; color: #0f172a; }
+    .guide-box ul { margin: 0; padding-left: 18px; font-size: 0.86rem; line-height: 1.5; }
+
+    footer {
+      background: #0f172a; color: #cbd5e1; border-top: 4px solid #15803d;
+      padding: 20px 24px; margin-top: 24px; font-size: 0.86rem;
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;
+    }
+    .footer-col h3 { margin: 0 0 8px; font-size: 0.98rem; color: #ffffff; }
+    .footer-motto {
+      font-family: "Times New Roman", Georgia, Times, serif;
+      color: #fde047; font-weight: 700; margin: 4px 0 8px; font-size: 0.85rem;
+    }
+    .footer-bottom {
+      max-width: 1280px; margin: 16px auto 0; padding-top: 12px;
+      border-top: 1px solid #1e293b; display: flex; flex-wrap: wrap;
+      justify-content: space-between; gap: 10px; font-size: 0.8rem; color: #94a3b8;
+    }
+
+    @media print {
+      header, aside.side-drawer, .drawer-backdrop, footer, .no-print { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="teacherAuthGate" style="position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:420px;background:#fff;border-radius:10px;border-top:5px solid #15803d;padding:22px;color:#1e293b;">
+    <h2 style="margin:0 0 8px;color:#14532d;">Teacher Sign-In</h2>
+    <p style="margin:0 0 14px;font-size:0.9rem;color:#475569;">Sign in with your teacher email or Facebook account to use live cloud sync.</p>
+    <form id="emailLoginForm">
+      <div style="margin-bottom:10px;">
+        <label for="teacherEmail" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Teacher Email</label>
+        <input type="email" id="teacherEmail" required placeholder="teacher@acholinyek.edu" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="teacherPassword" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Password</label>
+        <input type="password" id="teacherPassword" required placeholder="Enter password" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="submit" id="btnEmailSignIn" style="padding:9px 12px;background:#15803d;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Sign In with Email</button>
+        <button type="button" id="btnFacebookSignIn" style="padding:9px 12px;background:#1877f2;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Continue with Facebook</button>
+      </div>
+    </form>
+    <div id="authErrorBox" style="display:none;margin-top:10px;padding:8px 10px;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:0.84rem;"></div>
+  </div>
+</div>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="Portal Navigation">
+    <div class="drawer-top">
+      <h2>PORTAL MENU</h2>
+      <button type="button" id="btnCloseDrawer" class="close-drawer-btn" title="Close Menu">&times;</button>
+    </div>
+
+    <div class="nav-group-title">Admissions &amp; 2027 Guide</div>
+    <button type="button" class="nav-item-btn active" data-target="panel-admission">
+      <span>Admission Form &amp; Reqs</span>
+      <span>2027</span>
+    </button>
+
+    <div class="nav-group-title">School Operations</div>
+    <button type="button" class="nav-item-btn" data-target="panel-marks">
+      <span>Marks &amp; Grading</span>
+      <span>P.1-P.7</span>
+    </button>
+    <button type="button" class="nav-item-btn" data-target="panel-attendance">
+      <span>Pupil Attendance</span>
+      <span>Daily</span>
+    </button>
+
+    <div class="nav-group-title">Accountability &amp; IT</div>
+    <button type="button" class="nav-item-btn" data-target="panel-assets">
+      <span>School &amp; Donor Assets</span>
+      <span>IT / Lab</span>
+    </button>
+    <button type="button" class="nav-item-btn" data-target="panel-accountability">
+      <span>Hosting, Backups &amp; Audit</span>
+      <span>Cloud/LAN</span>
+    </button>
+
+    <div class="drawer-note">
+      <strong>Acholi-Nyek Primary School</strong><br />
+      "EDUCATION FOR DEVELOPMENT"<br />
+      Day &amp; Boarding | EMIS: 2A060180
+    </div>
+  </aside>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-brand">
+        <button type="button" id="btnOpenDrawer" class="menu-toggle-btn" aria-expanded="false" aria-controls="sideDrawer">
+          &#9776; Menu
+        </button>
+
+        <div class="logo-box" title="Acholi-Nyek Primary School Badge">
+          <img
+            id="schoolLogo"
+            src="logo.png"
+            alt="Acholi-Nyek Primary School Logo"
+          />
+          <svg id="fallbackBadge" style="display:none; width:44px; height:44px;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="29" fill="#14532d" stroke="#eab308" stroke-width="3"/>
+            <path d="M16 24L32 17L48 24L32 31L16 24Z" fill="#fde047"/>
+            <path d="M22 28V38C22 41 26.5 43 32 43C37.5 43 42 41 42 38V28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M48 24V35" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="school-meta">
+          <h1>ACHOLI-NYEK PRIMARY SCHOOL</h1>
+          <div class="school-motto">"EDUCATION FOR DEVELOPMENT"</div>
+          <p class="school-sub">Day &amp; Boarding Portal | 2027 Admissions | Auto-Grading (D1-F9) | Attendance | Asset Accountability</p>
+        </div>
+      </div>
+
+      <span id="cloudSyncBadge" class="sync-pill">Offline / Local Storage</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="panel-admission" class="module-panel active">
+      <div class="card">
+        <h2>2027 Pupil Admission Form &amp; Requirements Checklist</h2>
+        <p class="lead">
+          Forms available from Monday 4th January, 2027; Term I begins 1st February, 2027. Pre-primary prepares mature 4-6-year-olds for P.1 (no registered nursery section).
+        </p>
+
+        <div class="form-grid no-print">
+          <div class="field">
+            <label for="admName">Pupil Full Name</label>
+            <input type="text" id="admName" placeholder="e.g., OKELLO DANIEL" />
+          </div>
+          <div class="field">
+            <label for="admClass">Class Applied For</label>
+            <select id="admClass">
+              <option value="K.3 (Pre-Primary)">K.3 (Pre-Primary, Age 4-6)</option>
+              <option value="P.1">P.1</option>
+              <option value="P.2">P.2</option>
+              <option value="P.3">P.3</option>
+              <option value="P.4">P.4</option>
+              <option value="P.5">P.5</option>
+              <option value="P.6">P.6</option>
+              <option value="P.7">P.7</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="admSection">Section (Day / Boarding)</label>
+            <select id="admSection">
+              <option value="Day">Day</option>
+              <option value="Boarding">Boarding</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="admSex">Sex</label>
+            <select id="admSex">
+              <option value="M">M</option>
+              <option value="F">F</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="admAge">Age (Years)</label>
+            <input type="number" id="admAge" min="3" max="20" placeholder="e.g., 11" />
+          </div>
+          <div class="field">
+            <label for="admGuardian">Parent / Guardian Name</label>
+            <input type="text" id="admGuardian" placeholder="Full Name" />
+          </div>
+          <div class="field">
+            <label for="admPhone">Parent / Guardian Tel</label>
+            <input type="text" id="admPhone" placeholder="+256 ..." />
+          </div>
+          <div class="field">
+            <label for="admPrevSchool">Previous School (if any)</label>
+            <input type="text" id="admPrevSchool" placeholder="Previous school / home" />
+          </div>
+        </div>
+
+        <div class="row no-print">
+          <button type="button" id="btnSaveAdmission">+ Register Admission</button>
+          <button type="button" class="secondary" id="btnExportAdmCSV">Export Admissions CSV</button>
+          <button type="button" class="secondary" onclick="window.print()">Print View</button>
+          <span id="statusAdm" class="status-banner"></span>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h3>1. 2027 Fee Structure</h3>
+            <ul>
+              <li><strong>School Fees (K.3-P.7):</strong> UGX 30,500 per term</li>
+              <li><strong>Admission Fee (K.3-P.7):</strong> UGX 3,000 once (new pupil)</li>
+              <li><strong>Graduation / Term Fee:</strong> UGX 24,000 (K.3) | UGX 5,000 (P.1-P.7)</li>
+              <li><strong>Boarding Fee (P.5-P.7):</strong> UGX 120,000 per term</li>
+              <li><strong>Combined Totals (incl. admission &amp; graduation/term):</strong> Day K.3/Nursery UGX 57,500; Day P.1-P.6 UGX 38,500; Boarding UGX 158,500</li>
+            </ul>
+          </div>
+
+          <div class="guide-box">
+            <h3>2. Uniforms, Shoes &amp; Food</h3>
+            <ul>
+              <li><strong>Uniforms (from school):</strong> Regular uniform UGX 25,000 + Blue T-shirt UGX 17,000 = UGX 42,000 total</li>
+              <li><strong>Shoes &amp; Socks (from school):</strong> 1 pair black shoes + 2 pairs socks (Grey for K.3; Blue &amp; White for primary)</li>
+              <li><strong>Sportswear (Uganda Crane):</strong> Red (Boys) / Yellow (Girls)</li>
+              <li><strong>Food:</strong> Maize: 7 kg Day / 25 kg Boarding; Beans: 5 kg Day / 15 kg Boarding; Sugar: 2 kg (K.3 &amp; Boarding)</li>
+            </ul>
+          </div>
+
+          <div class="guide-box">
+            <h3>3. Scholastics &amp; Boarding Personal Items</h3>
+            <ul>
+              <li><strong>Books:</strong> 48pg (K.3); 8 &times; 96pg (P.1-P.3); 8 &times; 200pg 2-quire hard-cover (P.4-P.7)</li>
+              <li><strong>Writing &amp; Math:</strong> K.3: 8 pencils, 2 big rubbers, 1 crayons; P.1-P.2: 12 pencils, 2 big rubbers, 1 crayons; P.3-P.7: 2 pencils, 1 big rubber, 4 pens (2 black, 2 blue); P.4-P.7: Picfare math set + long ruler</li>
+              <li><strong>Brooms (K.3-P.7):</strong> 1 big soft broom (girls); 1 big hard broom (boys)</li>
+              <li><strong>Boarding Personal Items (standard essentials - confirm final admission letter):</strong> Mattress, bedsheets &amp; blanket, treated mosquito net, basin/bucket, bath soap, toothpaste/brush, slippers</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Submitted 2027 Admission Applications</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center-align">#</th>
+                <th class="left-align">Pupil Name</th>
+                <th class="center-align">Class</th>
+                <th class="center-align">Section</th>
+                <th class="center-align">Sex</th>
+                <th class="center-align">Age</th>
+                <th class="left-align">Guardian &amp; Tel</th>
+                <th class="center-align">Date</th>
+                <th class="center-align no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admissionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-marks" class="module-panel">
+      <div class="card">
+        <h2>Marks Entry, Auto-Grading &amp; Word Mail Merge Export</h2>
+        <p class="lead">Filter by class and Day/Boarding section, enter scores (0-100), and export CSV with automatic grades and comments.</p>
+
+        <div class="row">
+          <label class="filter-label" for="classFilter">Class:</label>
+          <select id="classFilter">
+            <option value="P.6">P.6</option>
+            <option value="P.1">P.1</option>
+            <option value="P.2">P.2</option>
+            <option value="P.3">P.3</option>
+            <option value="P.4">P.4</option>
+            <option value="P.5">P.5</option>
+            <option value="P.7">P.7</option>
+          </select>
+
+          <label class="filter-label" for="sectionFilter">Section:</label>
+          <select id="sectionFilter">
+            <option value="ALL">All (Day &amp; Boarding)</option>
+            <option value="Day">Day</option>
+            <option value="Boarding">Boarding</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <input type="text" id="pupilName" placeholder="New Pupil Name" />
+          <select id="pupilSection">
+            <option value="Day">Day</option>
+            <option value="Boarding">Boarding</option>
+          </select>
+          <select id="pupilSex">
+            <option value="F">F</option>
+            <option value="M">M</option>
+          </select>
+          <input type="number" id="pupilAge" placeholder="Age" style="width:72px; text-align:center;" />
+          <button type="button" id="btnAdd">+ Add Pupil</button>
+          <button type="button" class="secondary" id="btnExport">Export CSV for Word Merge</button>
+          <button type="button" class="secondary" id="btnCopy">Copy CSV</button>
+          <span id="statusMarks" class="status-banner"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center-align">#</th>
+                <th class="left-align">Pupil Name</th>
+                <th class="center-align">Section</th>
+                <th class="center-align">Sex</th>
+                <th class="center-align">Age</th>
+                <th class="center-align">ENG</th>
+                <th class="center-align">MTC</th>
+                <th class="center-align">SCI</th>
+                <th class="center-align">SST</th>
+                <th class="center-align">Total</th>
+                <th class="center-align">Avg</th>
+                <th class="center-align">Agg</th>
+                <th class="center-align">Div</th>
+                <th class="center-align">Pos</th>
+                <th class="left-align">Teacher Comment</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-attendance" class="module-panel">
+      <div class="card">
+        <h2>Daily Pupil Attendance Register</h2>
+        <p class="lead">Record daily attendance (P = Present, A = Absent, S = Sick, L = Late) by class, section, and date.</p>
+
+        <div class="row">
+          <label class="filter-label" for="attDate">Date:</label>
+          <input type="date" id="attDate" />
+
+          <label class="filter-label" for="attClass">Class:</label>
+          <select id="attClass">
+            <option value="P.6">P.6</option>
+            <option value="P.1">P.1</option>
+            <option value="P.2">P.2</option>
+            <option value="P.3">P.3</option>
+            <option value="P.4">P.4</option>
+            <option value="P.5">P.5</option>
+            <option value="P.7">P.7</option>
+          </select>
+
+          <label class="filter-label" for="attSection">Section:</label>
+          <select id="attSection">
+            <option value="ALL">All (Day &amp; Boarding)</option>
+            <option value="Day">Day</option>
+            <option value="Boarding">Boarding</option>
+          </select>
+
+          <button type="button" class="secondary" id="btnMarkAllPresent">Mark All Present</button>
+          <button type="button" class="secondary" id="btnExportAttCSV">Export Attendance CSV</button>
+          <span id="statusAtt" class="status-banner"></span>
+        </div>
+
+        <div id="attSummary" class="summary-strip"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center-align">#</th>
+                <th class="left-align">Pupil Name</th>
+                <th class="center-align">Section</th>
+                <th class="center-align">Sex</th>
+                <th class="center-align">Status</th>
+                <th class="left-align">Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-assets" class="module-panel">
+      <div class="card">
+        <h2>School &amp; Donor IT Asset Accountability Register</h2>
+        <p class="lead">Track computers, tablets, projectors, routers, and lab/boarding equipment with serial numbers, funding tags, and inspection status.</p>
+
+        <div class="row">
+          <input type="text" id="assetName" placeholder="Item Name (e.g., Dell Laptop)" />
+          <input type="text" id="assetSerial" placeholder="Serial / Tag No." />
+          <select id="assetCategory">
+            <option value="Laptop / PC">Laptop / PC</option>
+            <option value="Tablet / Lab">Tablet / Lab</option>
+            <option value="Projector / AV">Projector / AV</option>
+            <option value="Network / Router">Network / Router</option>
+            <option value="Boarding / Other">Boarding / Other</option>
+          </select>
+          <select id="assetLocation">
+            <option value="ICT / Computer Lab">ICT / Computer Lab</option>
+            <option value="Staff / Admin Office">Staff / Admin Office</option>
+            <option value="Day Classrooms">Day Classrooms</option>
+            <option value="Boarding Section">Boarding Section</option>
+          </select>
+          <select id="assetSource">
+            <option value="Korean Partner / Donor">Korean Partner / Donor</option>
+            <option value="School / Director">School / Director</option>
+          </select>
+          <select id="assetCondition">
+            <option value="Good">Good</option>
+            <option value="Fair / Needs Check">Fair / Needs Check</option>
+            <option value="Faulty / Repair">Faulty / Repair</option>
+          </select>
+          <button type="button" id="btnAddAsset">+ Log Asset</button>
+          <button type="button" class="secondary" id="btnExportAssetsCSV">Export Assets CSV</button>
+          <span id="statusAssets" class="status-banner"></span>
+        </div>
+
+        <div id="assetSummary" class="summary-strip"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center-align">#</th>
+                <th class="left-align">Asset Name</th>
+                <th class="center-align">Serial / Tag</th>
+                <th class="center-align">Category</th>
+                <th class="left-align">Location</th>
+                <th class="center-align">Funding / Source</th>
+                <th class="center-align">Condition</th>
+                <th class="center-align">Updated</th>
+                <th class="center-align">Action</th>
+              </tr>
+            </thead>
+            <tbody id="assetsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-accountability" class="module-panel">
+      <div class="card">
+        <h2>Hosting Modes (Offline, Indoor/LAN &amp; Cloud Live) &amp; Accountability</h2>
+        <p class="lead">How to run this portal reliably across local devices, indoor school networks, and live cloud hosting.</p>
+
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h3>1. Offline &amp; Indoor / LAN Mode</h3>
+            <ul>
+              <li><strong>Offline PC/Phone:</strong> Open <code>index.html</code> directly in Chrome or Edge; data saves locally in browser storage.</li>
+              <li><strong>Indoor / School LAN:</strong> Host the folder on a school laptop/PC via a lightweight local web server (e.g., <code>python -m http.server 8080</code>) so nearby devices can open it over local Wi-Fi/LAN.</li>
+              <li>Always export CSV backups after major entries.</li>
+            </ul>
+          </div>
+
+          <div class="guide-box">
+            <h3>2. Future Outdoor / Cloud Live Mode</h3>
+            <ul>
+              <li>Deploy the static folder to <strong>GitHub Pages</strong>, <strong>Netlify</strong>, or <strong>Vercel</strong> for an online HTTPS link.</li>
+              <li>Firebase web config is connected in the module script below to sync admissions, marks, attendance, and assets centrally.</li>
+            </ul>
+          </div>
+
+          <div class="guide-box">
+            <h3>3. Records &amp; Role Accountability</h3>
+            <ul>
+              <li>Keep organized folders for <code>Admissions</code>, <code>Marks_and_Reports</code>, <code>Attendance</code>, and <code>IT_Donor_Assets</code>.</li>
+              <li>Clarify teaching periods, IT/records hours, pay, and your ICT degree study time with the Director.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h3>Acholi-Nyek Primary School</h3>
+        <div class="footer-motto">Motto: "EDUCATION FOR DEVELOPMENT"</div>
+        <div>C/O P.O Box 252, Gulu - Omoro District</div>
+        <div>EMIS: 2A060180 | Day &amp; Boarding Section</div>
+      </div>
+
+      <div class="footer-col">
+        <h3>School Contact &amp; Records</h3>
+        <div>Email: acholinyekprimary@gmail.com</div>
+        <div>Tel: +256 783-498-202</div>
+        <div>Academic Records &amp; Accountability Desk</div>
+      </div>
+
+      <div class="footer-col">
+        <h3>System &amp; Accountability Note</h3>
+        <div>Prepared for transparent academic reporting, admissions, staff coordination, and school/partner accountability.</div>
+        <div id="footerTimestamp" style="margin-top:6px; color:#94a3b8;"></div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Acholi-Nyek Primary School. All rights reserved.</span>
+      <span>"EDUCATION FOR DEVELOPMENT"</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const ADM_KEY = "acholi_nyek_admissions_v1";
+      const MARKS_KEY = "acholi_nyek_marks_v8";
+      const ATT_KEY = "acholi_nyek_attendance_v1";
+      const ASSETS_KEY = "acholi_nyek_assets_v1";
+
+      const schoolLogo = document.getElementById("schoolLogo");
+      const fallbackBadge = document.getElementById("fallbackBadge");
+      if (schoolLogo && fallbackBadge) {
+        schoolLogo.addEventListener("error", () => {
+          schoolLogo.style.display = "none";
+          fallbackBadge.style.display = "block";
+        });
+      }
+
+      const tsEl = document.getElementById("footerTimestamp");
+      if (tsEl) tsEl.textContent = "Loaded: " + new Date().toLocaleString();
+
+      function escapeHtml(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function csvCell(val) {
+        return `"${String(val ?? "").replace(/"/g, '""')}"`;
+      }
+
+      function showBanner(elementId, msg) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = "inline-block";
+      }
+
+      function syncPush(colName, docId, payload) {
+        if (window.cloudSync && typeof window.cloudSync.pushItem === "function") {
+          window.cloudSync.pushItem(colName, docId, payload).catch(() => {});
+        }
+      }
+
+      function syncDelete(colName, docId) {
+        if (window.cloudSync && typeof window.cloudSync.deleteItem === "function") {
+          window.cloudSync.deleteItem(colName, docId).catch(() => {});
+        }
+      }
+
+      const sideDrawer = document.getElementById("sideDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const btnOpenDrawer = document.getElementById("btnOpenDrawer");
+      const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+
+      function openDrawer() {
+        sideDrawer.classList.add("open");
+        drawerBackdrop.classList.add("open");
+        btnOpenDrawer.setAttribute("aria-expanded", "true");
+      }
+      function closeDrawer() {
+        sideDrawer.classList.remove("open");
+        drawerBackdrop.classList.remove("open");
+        btnOpenDrawer.setAttribute("aria-expanded", "false");
+      }
+
+      btnOpenDrawer.addEventListener("click", openDrawer);
+      btnCloseDrawer.addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+
+      function isPanelActive(panelId) {
+        const el = document.getElementById(panelId);
+        return !!(el && el.classList.contains("active"));
+      }
+
+      document.querySelectorAll(".nav-item-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-target");
+          document.querySelectorAll(".nav-item-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".module-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === targetId);
+          });
+          if (targetId === "panel-admission") renderAdmissions();
+          if (targetId === "panel-marks") renderMarksTable();
+          if (targetId === "panel-attendance") renderAttendance();
+          if (targetId === "panel-assets") renderAssets();
+          closeDrawer();
+        });
+      });
+
+      function downloadCSVFile(csv, filename, statusId) {
+        const bomCsv = "\uFEFF" + csv;
+        try {
+          const blob = new Blob([bomCsv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showBanner(statusId, `Exported ${filename}.`);
+        } catch (err) {
+          const a = document.createElement("a");
+          a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(bomCsv);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showBanner(statusId, `Exported ${filename}.`);
+        }
+      }
+
+      function copyCSVText(csv, statusId) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(csv)
+            .then(() => showBanner(statusId, "CSV copied to clipboard."))
+            .catch(() => fallbackCopy(csv, statusId));
+        } else {
+          fallbackCopy(csv, statusId);
+        }
+      }
+
+      function fallbackCopy(text, statusId) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        showBanner(statusId, ok ? "CSV copied to clipboard." : "Copy blocked; use Export CSV.");
+      }
+
+      let admissions = [];
+      try { admissions = JSON.parse(localStorage.getItem(ADM_KEY)) || []; } catch (e) { admissions = []; }
+
+      function saveAdmissions() {
+        localStorage.setItem(ADM_KEY, JSON.stringify(admissions));
+      }
+
+      window.deleteAdmission = function (id) {
+        admissions = admissions.filter(a => String(a.id) !== String(id));
+        saveAdmissions();
+        syncDelete("admissions", id);
+        renderAdmissions();
+        showBanner("statusAdm", "Admission record removed.");
+      };
+
+      function renderAdmissions() {
+        const tbody = document.getElementById("admissionsBody");
+        tbody.innerHTML = "";
+        if (admissions.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="center-align">No 2027 admission applications recorded yet.</td></tr>`;
+          return;
+        }
+        admissions.forEach((item, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="center-align">${idx + 1}</td>
+            <td class="left-align"><strong>${escapeHtml(item.name)}</strong></td>
+            <td class="center-align">${escapeHtml(item.class)}</td>
+            <td class="center-align">${escapeHtml(item.section)}</td>
+            <td class="center-align">${escapeHtml(item.sex)}</td>
+            <td class="center-align">${escapeHtml(item.age)}</td>
+            <td class="left-align">${escapeHtml(item.guardian)} (${escapeHtml(item.phone)})</td>
+            <td class="center-align">${escapeHtml(item.date)}</td>
+            <td class="center-align no-print"><button type="button" class="danger" data-adm-id="${escapeHtml(item.id)}">Delete</button></td>
+          `;
+          const delBtn = tr.querySelector("button[data-adm-id]");
+          if (delBtn) delBtn.addEventListener("click", () => window.deleteAdmission(item.id));
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("btnSaveAdmission").addEventListener("click", () => {
+        const nameEl = document.getElementById("admName");
+        const name = nameEl.value.trim().toUpperCase();
+        if (!name) {
+          showBanner("statusAdm", "Enter pupil full name first.");
+          nameEl.focus();
+          return;
+        }
+        const record = {
+          id: String(Date.now()),
+          name,
+          class: document.getElementById("admClass").value,
+          section: document.getElementById("admSection").value,
+          sex: document.getElementById("admSex").value,
+          age: Number(document.getElementById("admAge").value) || "",
+          guardian: document.getElementById("admGuardian").value.trim() || "N/A",
+          phone: document.getElementById("admPhone").value.trim() || "N/A",
+          prevSchool: document.getElementById("admPrevSchool").value.trim() || "N/A",
+          date: new Date().toISOString().slice(0, 10)
+        };
+        admissions.push(record);
+        saveAdmissions();
+        syncPush("admissions", record.id, record);
+        renderAdmissions();
+        nameEl.value = "";
+        document.getElementById("admGuardian").value = "";
+        document.getElementById("admPhone").value = "";
+        document.getElementById("admPrevSchool").value = "";
+        showBanner("statusAdm", `Saved admission for ${name}.`);
+      });
+
+      document.getElementById("btnExportAdmCSV").addEventListener("click", () => {
+        const headers = ["Pupil_Name","Class","Section","Sex","Age","Guardian","Phone","Previous_School","Date_Registered"];
+        const lines = [headers.join(",")];
+        admissions.forEach(a => {
+          lines.push([
+            csvCell(a.name), csvCell(a.class), csvCell(a.section), csvCell(a.sex), csvCell(a.age),
+            csvCell(a.guardian), csvCell(a.phone), csvCell(a.prevSchool), csvCell(a.date)
+          ].join(","));
+        });
+        downloadCSVFile(lines.join("\r\n"), "Acholi_Nyek_2027_Admissions.csv", "statusAdm");
+      });
+
+      let pupils = [];
+      try { pupils = JSON.parse(localStorage.getItem(MARKS_KEY)) || []; } catch (e) { pupils = []; }
+      if (!Array.isArray(pupils) || pupils.length === 0) {
+        pupils = [
+          { id: "1", class: "P.6", section: "Day", name: "ABER EUNICE", sex: "F", age: 13, eng: 45, mtc: 31, sci: 50, sst: 48 },
+          { id: "2", class: "P.6", section: "Boarding", name: "APIYO MERCY", sex: "F", age: 16, eng: 68, mtc: 38, sci: 65, sst: 65 },
+          { id: "3", class: "P.6", section: "Day", name: "LAGUM PRISKA", sex: "F", age: 15, eng: 50, mtc: 21, sci: 35, sst: 40 }
+        ];
+      }
+
+      function savePupils() { localStorage.setItem(MARKS_KEY, JSON.stringify(pupils)); }
+
+      function gradePoint(score) {
+        const s = Number(score) || 0;
+        if (s >= 80) return { code: "D1", agg: 1, comment: "Excellent work!" };
+        if (s >= 75) return { code: "D2", agg: 2, comment: "Very good!" };
+        if (s >= 66) return { code: "C3", agg: 3, comment: "Good attempt!" };
+        if (s >= 60) return { code: "C4", agg: 4, comment: "Good attempt!" };
+        if (s >= 55) return { code: "C5", agg: 5, comment: "Aim higher !" };
+        if (s >= 50) return { code: "C6", agg: 6, comment: "Aim higher !" };
+        if (s >= 45) return { code: "P7", agg: 7, comment: "Can do better!" };
+        if (s >= 35) return { code: "P8", agg: 8, comment: "Needs Improvement" };
+        return { code: "F9", agg: 9, comment: "Needs Improvement" };
+      }
+
+      function getDivision(agg, eng, mtc) {
+        if (agg >= 4 && agg <= 12 && eng <= 6 && mtc <= 6) return "I";
+        if (agg >= 13 && agg <= 24 && eng <= 8 && mtc <= 8) return "II";
+        if (agg >= 25 && agg <= 28 && eng <= 8) return "III";
+        if (agg >= 29 && agg <= 32 && eng <= 8) return "IV";
+        return "U";
+      }
+
+      function getNextClass(currentClass) {
+        const map = { "P.1": "P.2", "P.2": "P.3", "P.3": "P.4", "P.4": "P.5", "P.5": "P.6", "P.6": "P.7", "P.7": "P.7" };
+        return map[currentClass] || "Next Class";
+      }
+
+      function getTeacherComment(div, currentClass) {
+        const nextClass = getNextClass(currentClass);
+        if (div === "I" || div === "II") return `Promoted to ${nextClass}`;
+        if (div === "III") return `Fairly promoted to ${nextClass}`;
+        if (div === "IV") return `Can try ${nextClass}`;
+        return `Advised to repeat ${currentClass}`;
+      }
+
+      function computeClassMetrics(classPupils) {
+        const enriched = classPupils.map(p => {
+          const sec = p.section || "Day";
+          const gEng = gradePoint(p.eng);
+          const gMtc = gradePoint(p.mtc);
+          const gSci = gradePoint(p.sci);
+          const gSst = gradePoint(p.sst);
+          const total = (Number(p.eng) || 0) + (Number(p.mtc) || 0) + (Number(p.sci) || 0) + (Number(p.sst) || 0);
+          const avg = Number((total / 4).toFixed(1));
+          const agg = gEng.agg + gMtc.agg + gSci.agg + gSst.agg;
+          const div = getDivision(agg, gEng.agg, gMtc.agg);
+          const teacherComment = getTeacherComment(div, p.class);
+          return {
+            ...p, section: sec,
+            engGrade: gEng.code, engComment: gEng.comment,
+            mtcGrade: gMtc.code, mtcComment: gMtc.comment,
+            sciGrade: gSci.code, sciComment: gSci.comment,
+            sstGrade: gSst.code, sstComment: gSst.comment,
+            total, avg, agg, div, teacherComment
+          };
+        });
+
+        const sorted = [...enriched].sort((a, b) => b.avg - a.avg || a.agg - b.agg);
+        const posMap = new Map();
+        sorted.forEach((item, idx) => {
+          if (idx > 0 && sorted[idx - 1].avg === item.avg) posMap.set(item.id, posMap.get(sorted[idx - 1].id));
+          else posMap.set(item.id, idx + 1);
+        });
+        return enriched.map(item => ({ ...item, pos: posMap.get(item.id) }));
+      }
+
+      window.updateScore = function (id, field, val) {
+        const clean = Math.max(0, Math.min(100, Number(val) || 0));
+        let updatedPupil = null;
+        pupils = pupils.map(p => {
+          if (String(p.id) === String(id)) {
+            updatedPupil = { ...p, [field]: clean };
+            return updatedPupil;
+          }
+          return p;
+        });
+        savePupils();
+        if (updatedPupil) syncPush("marks", updatedPupil.id, updatedPupil);
+        renderMarksTable();
+      };
+
+      window.updateSection = function (id, sectionVal) {
+        let updatedPupil = null;
+        pupils = pupils.map(p => {
+          if (String(p.id) === String(id)) {
+            updatedPupil = { ...p, section: sectionVal };
+            return updatedPupil;
+          }
+          return p;
+        });
+        savePupils();
+        if (updatedPupil) syncPush("marks", updatedPupil.id, updatedPupil);
+        renderMarksTable();
+      };
+
+      function getClassMetricsForSelection() {
+        const selectedClass = document.getElementById("classFilter").value;
+        return computeClassMetrics(pupils.filter(p => p.class === selectedClass));
+      }
+
+      function getFilteredMarksRows() {
+        const selectedSection = document.getElementById("sectionFilter").value;
+        const allInClass = getClassMetricsForSelection();
+        if (selectedSection === "ALL") return allInClass;
+        return allInClass.filter(p => (p.section || "Day") === selectedSection);
+      }
+
+      function renderMarksTable() {
+        const selectedClass = document.getElementById("classFilter").value;
+        const classSize = pupils.filter(p => p.class === selectedClass).length;
+        const rows = getFilteredMarksRows();
+        const tbody = document.getElementById("resultsBody");
+        tbody.innerHTML = "";
+        rows.forEach((r, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="center-align">${i + 1}</td>
+            <td class="left-align"><strong>${escapeHtml(r.name)}</strong></td>
+            <td class="center-align">
+              <select class="section-select" data-sec-id="${escapeHtml(r.id)}">
+                <option value="Day" ${r.section === "Day" ? "selected" : ""}>Day</option>
+                <option value="Boarding" ${r.section === "Boarding" ? "selected" : ""}>Boarding</option>
+              </select>
+            </td>
+            <td class="center-align">${escapeHtml(r.sex)}</td>
+            <td class="center-align">${escapeHtml(r.age)}</td>
+            <td class="center-align"><input class="score-input" type="number" min="0" max="100" value="${Number(r.eng) || 0}" data-field="eng" /></td>
+            <td class="center-align"><input class="score-input" type="number" min="0" max="100" value="${Number(r.mtc) || 0}" data-field="mtc" /></td>
+            <td class="center-align"><input class="score-input" type="number" min="0" max="100" value="${Number(r.sci) || 0}" data-field="sci" /></td>
+            <td class="center-align"><input class="score-input" type="number" min="0" max="100" value="${Number(r.sst) || 0}" data-field="sst" /></td>
+            <td class="center-align"><strong>${r.total}</strong></td>
+            <td class="center-align">${r.avg.toFixed(1)}</td>
+            <td class="center-align">${r.agg}</td>
+            <td class="center-align"><strong>${r.div}</strong></td>
+            <td class="center-align">${r.pos} / ${classSize}</td>
+            <td class="comment-cell">${escapeHtml(r.teacherComment)}</td>
+          `;
+          const secSel = tr.querySelector("select[data-sec-id]");
+          if (secSel) secSel.addEventListener("change", (e) => window.updateSection(r.id, e.target.value));
+          tr.querySelectorAll("input.score-input").forEach(inp => {
+            inp.addEventListener("change", (e) => window.updateScore(r.id, inp.dataset.field, e.target.value));
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      function addPupil() {
+        const nameInput = document.getElementById("pupilName");
+        const ageInput = document.getElementById("pupilAge");
+        const name = nameInput.value.trim().toUpperCase();
+        if (!name) {
+          showBanner("statusMarks", "Enter a pupil name first.");
+          nameInput.focus();
+          return;
+        }
+        const cls = document.getElementById("classFilter").value;
+        const newPupil = {
+          id: String(Date.now()), class: cls,
+          section: document.getElementById("pupilSection").value,
+          name, sex: document.getElementById("pupilSex").value,
+          age: Number(ageInput.value) || 12,
+          eng: 0, mtc: 0, sci: 0, sst: 0
+        };
+        pupils.push(newPupil);
+        nameInput.value = "";
+        ageInput.value = "";
+        savePupils();
+        syncPush("marks", newPupil.id, newPupil);
+        renderMarksTable();
+        showBanner("statusMarks", `Added ${name} to ${cls}.`);
+      }
+
+      function buildMarksCSV() {
+        const selectedClass = document.getElementById("classFilter").value;
+        const selectedSection = document.getElementById("sectionFilter").value;
+        const classSize = pupils.filter(p => p.class === selectedClass).length;
+        const rows = getFilteredMarksRows();
+        const headers = [
+          "Name","Class","Section","Sex","Age",
+          "English","ENG_Grade","ENG_Comment",
+          "Maths","MTC_Grade","MTC_Comment",
+          "Science","SCI_Grade","SCI_Comment",
+          "SST","SST_Grade","SST_Comment",
+          "Total","Average","AGG","Division","Position","OutOf","Teacher_Comment"
+        ];
+        const lines = [headers.join(",")];
+        rows.forEach(r => {
+          lines.push([
+            csvCell(r.name), csvCell(r.class), csvCell(r.section), csvCell(r.sex), csvCell(r.age),
+            r.eng, csvCell(r.engGrade), csvCell(r.engComment),
+            r.mtc, csvCell(r.mtcGrade), csvCell(r.mtcComment),
+            r.sci, csvCell(r.sciGrade), csvCell(r.sciComment),
+            r.sst, csvCell(r.sstGrade), csvCell(r.sstComment),
+            r.total, r.avg.toFixed(1), r.agg, csvCell(r.div), r.pos, classSize,
+            csvCell(r.teacherComment)
+          ].join(","));
+        });
+        const secTag = selectedSection === "ALL" ? "Day_Boarding" : selectedSection;
+        return { csv: lines.join("\r\n"), filename: `${selectedClass}_${secTag}_Results_Word_Merge.csv` };
+      }
+
+      document.getElementById("classFilter").addEventListener("change", renderMarksTable);
+      document.getElementById("sectionFilter").addEventListener("change", renderMarksTable);
+      document.getElementById("btnAdd").addEventListener("click", addPupil);
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const { csv, filename } = buildMarksCSV();
+        downloadCSVFile(csv, filename, "statusMarks");
+      });
+      document.getElementById("btnCopy").addEventListener("click", () => {
+        const { csv } = buildMarksCSV();
+        copyCSVText(csv, "statusMarks");
+      });
+
+      const attDateInput = document.getElementById("attDate");
+      attDateInput.value = new Date().toISOString().slice(0, 10);
+      let attendanceMap = {};
+      try { attendanceMap = JSON.parse(localStorage.getItem(ATT_KEY)) || {}; } catch (e) { attendanceMap = {}; }
+      function saveAttendance() { localStorage.setItem(ATT_KEY, JSON.stringify(attendanceMap)); }
+      function getAttKey(dateStr, pupilId) { return `${dateStr}__${pupilId}`; }
+
+      function persistAttendanceRecord(dateStr, pupilId, rec) {
+        const key = getAttKey(dateStr, pupilId);
+        attendanceMap[key] = rec;
+        saveAttendance();
+        syncPush("attendance", key, { key, date: dateStr, pupilId: String(pupilId), ...rec });
+      }
+
+      window.setAttendanceStatus = function (pupilId, statusVal) {
+        const d = attDateInput.value || new Date().toISOString().slice(0, 10);
+        const existing = attendanceMap[getAttKey(d, pupilId)] || { status: "P", remark: "" };
+        persistAttendanceRecord(d, pupilId, { ...existing, status: statusVal });
+        renderAttendance();
+      };
+
+      window.setAttendanceRemark = function (pupilId, remarkVal) {
+        const d = attDateInput.value || new Date().toISOString().slice(0, 10);
+        const existing = attendanceMap[getAttKey(d, pupilId)] || { status: "P", remark: "" };
+        persistAttendanceRecord(d, pupilId, { ...existing, remark: remarkVal });
+      };
+
+      function getFilteredAttendanceList() {
+        const cls = document.getElementById("attClass").value;
+        const sec = document.getElementById("attSection").value;
+        const d = attDateInput.value || new Date().toISOString().slice(0, 10);
+        return pupils
+          .filter(p => p.class === cls && (sec === "ALL" || (p.section || "Day") === sec))
+          .map(p => {
+            const rec = attendanceMap[getAttKey(d, p.id)] || { status: "P", remark: "" };
+            return { ...p, section: p.section || "Day", attStatus: rec.status, attRemark: rec.remark };
+          });
+      }
+
+      function renderAttendance() {
+        const list = getFilteredAttendanceList();
+        const tbody = document.getElementById("attendanceBody");
+        tbody.innerHTML = "";
+        let pCount = 0, aCount = 0, sCount = 0, lCount = 0;
+        list.forEach((item, idx) => {
+          if (item.attStatus === "P") pCount++;
+          else if (item.attStatus === "A") aCount++;
+          else if (item.attStatus === "S") sCount++;
+          else if (item.attStatus === "L") lCount++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="center-align">${idx + 1}</td>
+            <td class="left-align"><strong>${escapeHtml(item.name)}</strong></td>
+            <td class="center-align">${escapeHtml(item.section)}</td>
+            <td class="center-align">${escapeHtml(item.sex)}</td>
+            <td class="center-align">
+              <select class="section-select" data-att-status="${escapeHtml(item.id)}">
+                <option value="P" ${item.attStatus === "P" ? "selected" : ""}>P (Present)</option>
+                <option value="A" ${item.attStatus === "A" ? "selected" : ""}>A (Absent)</option>
+                <option value="S" ${item.attStatus === "S" ? "selected" : ""}>S (Sick)</option>
+                <option value="L" ${item.attStatus === "L" ? "selected" : ""}>L (Late)</option>
+              </select>
+            </td>
+            <td class="left-align">
+              <input type="text" value="${escapeHtml(item.attRemark)}" placeholder="Optional note..." style="width:100%; max-width:260px;" data-att-remark="${escapeHtml(item.id)}" />
+            </td>
+          `;
+          const stSel = tr.querySelector("select[data-att-status]");
+          if (stSel) stSel.addEventListener("change", (e) => window.setAttendanceStatus(item.id, e.target.value));
+          const remInp = tr.querySelector("input[data-att-remark]");
+          if (remInp) remInp.addEventListener("change", (e) => window.setAttendanceRemark(item.id, e.target.value));
+          tbody.appendChild(tr);
+        });
+        document.getElementById("attSummary").innerHTML = `
+          <span class="pill">Total Shown: <strong>${list.length}</strong></span>
+          <span class="pill">Present (P): <strong>${pCount}</strong></span>
+          <span class="pill">Absent (A): <strong>${aCount}</strong></span>
+          <span class="pill">Sick (S): <strong>${sCount}</strong></span>
+          <span class="pill">Late (L): <strong>${lCount}</strong></span>
+        `;
+      }
+
+      document.getElementById("attDate").addEventListener("change", renderAttendance);
+      document.getElementById("attClass").addEventListener("change", renderAttendance);
+      document.getElementById("attSection").addEventListener("change", renderAttendance);
+      document.getElementById("btnMarkAllPresent").addEventListener("click", () => {
+        const d = attDateInput.value || new Date().toISOString().slice(0, 10);
+        const list = getFilteredAttendanceList();
+        list.forEach(item => {
+          const existing = attendanceMap[getAttKey(d, item.id)] || { status: "P", remark: "" };
+          persistAttendanceRecord(d, item.id, { ...existing, status: "P" });
+        });
+        renderAttendance();
+        showBanner("statusAtt", `Marked ${list.length} pupils Present for ${d}.`);
+      });
+
+      document.getElementById("btnExportAttCSV").addEventListener("click", () => {
+        const d = attDateInput.value || new Date().toISOString().slice(0, 10);
+        const cls = document.getElementById("attClass").value;
+        const sec = document.getElementById("attSection").value;
+        const list = getFilteredAttendanceList();
+        const headers = ["Date","Class","Section","Name","Sex","Status","Remarks"];
+        const lines = [headers.join(",")];
+        list.forEach(item => {
+          lines.push([
+            csvCell(d), csvCell(cls), csvCell(item.section), csvCell(item.name),
+            csvCell(item.sex), csvCell(item.attStatus), csvCell(item.attRemark)
+          ].join(","));
+        });
+        downloadCSVFile(lines.join("\r\n"), `${cls}_${sec}_Attendance_${d}.csv`, "statusAtt");
+      });
+
+      let assets = [];
+      try { assets = JSON.parse(localStorage.getItem(ASSETS_KEY)) || []; } catch (e) { assets = []; }
+      if (!Array.isArray(assets) || assets.length === 0) {
+        assets = [
+          { id: "101", name: "School Laptop #01", serial: "SN-KR-001", category: "Laptop / PC", location: "Staff / Admin Office", source: "Korean Partner / Donor", condition: "Good", updated: "2026-12-09" },
+          { id: "102", name: "Wi-Fi Router", serial: "RT-2026-01", category: "Network / Router", location: "ICT / Computer Lab", source: "School / Director", condition: "Good", updated: "2026-12-09" }
+        ];
+      }
+      function saveAssets() { localStorage.setItem(ASSETS_KEY, JSON.stringify(assets)); }
+
+      window.updateAssetCondition = function (id, condVal) {
+        const today = new Date().toISOString().slice(0, 10);
+        let updatedAsset = null;
+        assets = assets.map(a => {
+          if (String(a.id) === String(id)) {
+            updatedAsset = { ...a, condition: condVal, updated: today };
+            return updatedAsset;
+          }
+          return a;
+        });
+        saveAssets();
+        if (updatedAsset) syncPush("assets", updatedAsset.id, updatedAsset);
+        renderAssets();
+      };
+
+      window.deleteAsset = function (id) {
+        assets = assets.filter(a => String(a.id) !== String(id));
+        saveAssets();
+        syncDelete("assets", id);
+        renderAssets();
+        showBanner("statusAssets", "Asset entry removed.");
+      };
+
+      function renderAssets() {
+        const tbody = document.getElementById("assetsBody");
+        tbody.innerHTML = "";
+        let goodCount = 0, checkCount = 0;
+        assets.forEach((a, idx) => {
+          if (a.condition === "Good") goodCount++;
+          else checkCount++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="center-align">${idx + 1}</td>
+            <td class="left-align"><strong>${escapeHtml(a.name)}</strong></td>
+            <td class="center-align">${escapeHtml(a.serial)}</td>
+            <td class="center-align">${escapeHtml(a.category)}</td>
+            <td class="left-align">${escapeHtml(a.location)}</td>
+            <td class="center-align">${escapeHtml(a.source)}</td>
+            <td class="center-align">
+              <select class="section-select" data-asset-cond="${escapeHtml(a.id)}">
+                <option value="Good" ${a.condition === "Good" ? "selected" : ""}>Good</option>
+                <option value="Fair / Needs Check" ${a.condition === "Fair / Needs Check" ? "selected" : ""}>Fair / Needs Check</option>
+                <option value="Faulty / Repair" ${a.condition === "Faulty / Repair" ? "selected" : ""}>Faulty / Repair</option>
+              </select>
+            </td>
+            <td class="center-align">${escapeHtml(a.updated)}</td>
+            <td class="center-align"><button type="button" class="danger" data-asset-del="${escapeHtml(a.id)}">Remove</button></td>
+          `;
+          const condSel = tr.querySelector("select[data-asset-cond]");
+          if (condSel) condSel.addEventListener("change", (e) => window.updateAssetCondition(a.id, e.target.value));
+          const delBtn = tr.querySelector("button[data-asset-del]");
+          if (delBtn) delBtn.addEventListener("click", () => window.deleteAsset(a.id));
+          tbody.appendChild(tr);
+        });
+        document.getElementById("assetSummary").innerHTML = `
+          <span class="pill">Total Assets: <strong>${assets.length}</strong></span>
+          <span class="pill">Good Condition: <strong>${goodCount}</strong></span>
+          <span class="pill">Needs Check / Repair: <strong>${checkCount}</strong></span>
+        `;
+      }
+
+      document.getElementById("btnAddAsset").addEventListener("click", () => {
+        const nameEl = document.getElementById("assetName");
+        const serialEl = document.getElementById("assetSerial");
+        const name = nameEl.value.trim();
+        const serial = serialEl.value.trim().toUpperCase() || "UNSERIALIZED";
+        if (!name) {
+          showBanner("statusAssets", "Enter an asset name first.");
+          nameEl.focus();
+          return;
+        }
+        const newAsset = {
+          id: String(Date.now()), name, serial,
+          category: document.getElementById("assetCategory").value,
+          location: document.getElementById("assetLocation").value,
+          source: document.getElementById("assetSource").value,
+          condition: document.getElementById("assetCondition").value,
+          updated: new Date().toISOString().slice(0, 10)
+        };
+        assets.push(newAsset);
+        nameEl.value = "";
+        serialEl.value = "";
+        saveAssets();
+        syncPush("assets", newAsset.id, newAsset);
+        renderAssets();
+        showBanner("statusAssets", `Logged asset: ${name}.`);
+      });
+
+      document.getElementById("btnExportAssetsCSV").addEventListener("click", () => {
+        const headers = ["Asset_Name","Serial_Tag","Category","Location","Funding_Source","Condition","Last_Updated"];
+        const lines = [headers.join(",")];
+        assets.forEach(a => {
+          lines.push([
+            csvCell(a.name), csvCell(a.serial), csvCell(a.category),
+            csvCell(a.location), csvCell(a.source), csvCell(a.condition), csvCell(a.updated)
+          ].join(","));
+        });
+        downloadCSVFile(lines.join("\r\n"), "Acholi_Nyek_Assets_Register.csv", "statusAssets");
+      });
+
+      function mergeCollectionById(localArr, cloudArr) {
+        const byId = new Map();
+        (localArr || []).forEach(item => byId.set(String(item.id), item));
+        (cloudArr || []).forEach(item => {
+          const key = String(item.id);
+          const existing = byId.get(key) || {};
+          byId.set(key, { ...existing, ...item, id: key });
+        });
+        return Array.from(byId.values());
+      }
+
+      window.applyCloudCollection = function (colName, items) {
+        if (!Array.isArray(items)) return;
+
+        if (colName === "admissions") {
+          admissions = mergeCollectionById(admissions, items);
+          saveAdmissions();
+          if (isPanelActive("panel-admission")) renderAdmissions();
+        } else if (colName === "marks") {
+          pupils = mergeCollectionById(pupils, items);
+          savePupils();
+          if (isPanelActive("panel-marks")) renderMarksTable();
+        } else if (colName === "attendance") {
+          const nextMap = { ...attendanceMap };
+          items.forEach(item => {
+            const k = item.key || getAttKey(item.date, item.pupilId);
+            if (k) nextMap[k] = { status: item.status || "P", remark: item.remark || "" };
+          });
+          attendanceMap = nextMap;
+          saveAttendance();
+          if (isPanelActive("panel-attendance")) renderAttendance();
+        } else if (colName === "assets") {
+          assets = mergeCollectionById(assets, items);
+          saveAssets();
+          if (isPanelActive("panel-assets")) renderAssets();
+        }
+      };
+
+      renderAdmissions();
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCTex1oHXYriCRuxGbbpG32ZPuf2GkuNtc",
+      authDomain: "anps-portal-2027.firebaseapp.com",
+      projectId: "anps-portal-2027",
+      storageBucket: "anps-portal-2027.firebasestorage.app",
+      messagingSenderId: "664351256581",
+      appId: "1:664351256581:web:9c83f5c19b7c1cc69e2c6c",
+      measurementId: "G-W97GTP20BC"
+    };
+
+    const badge = document.getElementById("cloudSyncBadge");
+
+    if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PASTE_")) {
+      const app = initializeApp(firebaseConfig);
+      const db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+
+      const schoolBase = doc(db, "schools", "acholi_nyek_2a060180");
+
+      window.cloudSync = {
+        async pushItem(collectionName, id, payload) {
+          await setDoc(doc(collection(schoolBase, collectionName), String(id)), payload, { merge: true });
+        },
+        async deleteItem(collectionName, id) {
+          await deleteDoc(doc(collection(schoolBase, collectionName), String(id)));
+        },
+        watchCollection(collectionName) {
+          return onSnapshot(collection(schoolBase, collectionName), (snap) => {
+            const items = [];
+            snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+            if (typeof window.applyCloudCollection === "function") {
+              window.applyCloudCollection(collectionName, items);
+            }
+            if (badge) badge.textContent = "Cloud Sync Active";
+          }, () => {
+            if (badge) badge.textContent = "Offline / Local Cache";
+          });
+        }
+      };
+
+      if (badge) badge.textContent = "Connecting Cloud...";
+      ["admissions", "marks", "attendance", "assets"].forEach((col) => {
+        window.cloudSync.watchCollection(col);
+      });
+    }
+  </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signInWithPopup,
+    FacebookAuthProvider,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCTex1oHXYriCRuxGbbpG32ZPuf2GkuNtc",
+    authDomain: "anps-portal-2027.firebaseapp.com",
+    projectId: "anps-portal-2027",
+    storageBucket: "anps-portal-2027.firebasestorage.app",
+    messagingSenderId: "664351256581",
+    appId: "1:664351256581:web:9c83f5c19b7c1cc69e2c6c",
+    measurementId: "G-W97GTP20BC"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const fbProvider = new FacebookAuthProvider();
+
+  const gate = document.getElementById("teacherAuthGate");
+  const form = document.getElementById("emailLoginForm");
+  const emailEl = document.getElementById("teacherEmail");
+  const passEl = document.getElementById("teacherPassword");
+  const fbBtn = document.getElementById("btnFacebookSignIn");
+  const errBox = document.getElementById("authErrorBox");
+  const syncBadge = document.getElementById("cloudSyncBadge");
+
+  function showErr(msg) {
+    if (!errBox) return;
+    errBox.textContent = msg;
+    errBox.style.display = "block";
+  }
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (errBox) errBox.style.display = "none";
+    try {
+      await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+      passEl.value = "";
+    } catch (err) {
+      showErr(err?.message || "Email sign-in failed.");
+    }
+  });
+
+  fbBtn?.addEventListener("click", async () => {
+    if (errBox) errBox.style.display = "none";
+    try {
+      await signInWithPopup(auth, fbProvider);
+    } catch (err) {
+      showErr(err?.message || "Facebook sign-in failed.");
+    }
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      if (gate) gate.style.display = "none";
+      if (syncBadge) syncBadge.textContent = "Cloud Sync Active";
+    } else {
+      if (gate) gate.style.display = "flex";
+      if (syncBadge) syncBadge.textContent = "Sign In Required";
+    }
+  });
+</script>
+</body>
+</html>
