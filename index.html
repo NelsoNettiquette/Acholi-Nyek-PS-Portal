@@ -282,10 +282,10 @@
       <span id="cloudSyncBadge" class="sync-pill">Offline / Local Storage</span>
     </div>
   </header>
-  <!-- ANPS Animated Campus Gallery (Dashboard Home) -->
+ <!-- ANPS Animated Campus Gallery -->
 <section id="anps-gallery" style="width: 100%; max-width: 960px; margin: 20px auto; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.12); background: #0f172a; font-family: system-ui, -apple-system, sans-serif;">
   <div style="position: relative; width: 100%; height: 360px; overflow: hidden;">
-    <div id="anps-slides"></div>
+    <div id="anps-slides" style="position: relative; width: 100%; height: 100%;"></div>
 
     <!-- Navigation Arrows -->
     <button type="button" onclick="anpsMove(-1)" aria-label="Previous slide" style="position: absolute; top: 50%; left: 12px; transform: translateY(-50%); background: rgba(15,23,42,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.25); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; z-index: 3;">&#10094;</button>
@@ -316,7 +316,7 @@
     height: 100%;
     object-fit: cover;
     transform: scale(1);
-    transition: transform 10s ease-out;
+    transition: transform 6s ease-out;
   }
   .anps-slide.active img {
     transform: scale(1.09);
@@ -352,7 +352,7 @@
     {
       src: "IMG_20260612_111706_448.jpg",
       badge: "School Milestone",
-      title: "Community Fellowship & Celebration of Director's Birthay",
+      title: "Community Fellowship & Celebration of Director's Birthday",
       caption: "Staff, clergy, and pupils coming together in fellowship to mark a special school milestone with a celebratory cake-cutting ceremony for Rev Fr. Godwin."
     },
     {
@@ -360,9 +360,9 @@
       badge: "Community Spirit",
       title: "Sharing Moments of Joy",
       caption: "School leaders celebrating together alongside pupils and staff during a memorable campus gathering."
-    }
-     {
-      src: "ball officer.jpg",
+    },
+    {
+      src: "ball%20officer.jpg",
       badge: "Sports & Wellness",
       title: "Empowering Co-Curricular Growth",
       caption: "School staff presenting footballs to a learner, encouraging physical education, teamwork, and balanced student development alongside classroom academics."
@@ -374,13 +374,13 @@
       caption: "Staff, visiting clergy, and pupils gathering around the table to cut a commemorative cake together in gratitude and unity."
     },
     {
-      src: "hear of humility.jpg",
+      src: "hear%20of%20humility.jpg",
       badge: "Servant Leadership",
       title: "A Heart of Humility & Care",
       caption: "Sharing cake with pupils and colleagues—reflecting warmth, humility, and a supportive school family at Acholi-Nyek Primary School."
     },
     {
-      src: "school rear view.jpg",
+      src: "school%20rear%20view.jpg",
       badge: "Campus Overview",
       title: "Our Compound & Whole-School Gathering",
       caption: "A broad view across the classroom blocks and courtyard as learners sit attentively along the verandas during a campus-wide assembly."
@@ -394,7 +394,7 @@
     anpsGalleryData.forEach((item, i) => {
       const div = document.createElement("div");
       div.className = "anps-slide" + (i === 0 ? " active" : "");
-      div.innerHTML = `<img src="${item.src}" alt="${item.title}" loading="lazy">`;
+      div.innerHTML = `<img src="${item.src}" alt="${item.title}" loading="eager">`;
       slidesContainer.appendChild(div);
     });
 
