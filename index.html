@@ -479,6 +479,13 @@
           <button type="button" id="btnSaveAdmission">+ Register Admission</button>
           <button type="button" class="secondary" id="btnExportAdmCSV">Export Admissions CSV</button>
           <button type="button" class="secondary" onclick="window.print()">Print View</button>
+          <a href="circular-eot3-2026.pdf" download="ANPS_Circular_EOT3_2026.pdf" style="display:inline-block;padding:8px 12px;background:#0f172a;color:#fde047;border-radius:6px;text-decoration:none;font-weight:700;font-size:0.9rem;">
+  &#11015; Download EOT III Circular (PDF)
+</a>
+<button type="button" onclick="generateAdmissionLetter()" style="background:#b45309;">
+  &#128196; Download Admission Letter
+  </button>
+  
           <span id="statusAdm" class="status-banner"></span>
         </div>
 
@@ -1624,7 +1631,141 @@
     }
   });
 </script>
- 
+ <script>
+function generateAdmissionLetter() {
+  const name = (document.getElementById("admName")?.value || "PUPIL FULL NAME").trim().toUpperCase();
+  const cls = document.getElementById("admClass")?.value || "P.1";
+  const section = document.getElementById("admSection")?.value || "Day";
+  const sex = document.getElementById("admSex")?.value || "M";
+  const age = document.getElementById("admAge")?.value || "___";
+  const guardian = (document.getElementById("admGuardian")?.value || "Parent / Guardian").trim();
+  const phone = (document.getElementById("admPhone")?.value || "").trim();
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  const isK3 = cls.startsWith("K.3");
+  const isBoarding = section === "Boarding";
+
+  let feeSummary = "";
+  if (isBoarding) {
+    feeSummary = "UGX 158,500/= per term (School Fees UGX 30,500 + Admission UGX 3,000 + Graduation/Term UGX 5,000 + Boarding UGX 120,000)";
+  } else if (isK3) {
+    feeSummary = "UGX 57,500/= per term (School Fees UGX 30,500 + Admission UGX 3,000 + Graduation/Term UGX 24,000)";
+  } else {
+    feeSummary = "UGX 38,500/= per term (School Fees UGX 30,500 + Admission UGX 3,000 + Graduation/Term UGX 5,000)";
+  }
+
+  const foodReq = isBoarding
+    ? "25 kg Maize, 15 kg Beans, and 2 kg Sugar"
+    : (isK3 ? "7 kg Maize, 5 kg Beans, and 2 kg Sugar" : "7 kg Maize and 5 kg Beans");
+
+  const socksColor = isK3 ? "Grey (2 pairs)" : "Blue & White (2 pairs)";
+  const sportColor = sex === "F" ? "Yellow (Girls)" : "Red (Boys)";
+  const broomReq = sex === "F" ? "1 big-sized Soft Broom (Girls)" : "1 big-sized Hard Broom (Boys)";
+
+  let booksReq = "Eight (8) 96-page exercise books, 12 pencils, 2 big rubbers, 1 box crayons";
+  if (isK3) {
+    booksReq = "48-page exercise books, 8 pencils, 2 big rubbers, 1 box crayons";
+  } else if (["P.3", "P.4", "P.5", "P.6", "P.7"].includes(cls)) {
+    booksReq = cls === "P.3"
+      ? "Eight (8) 96-page exercise books, 2 pencils, 1 big rubber, 4 pens (2 black, 2 blue)"
+      : "Eight (8) 200-page 2-quire hard-cover books, 2 pencils, 1 big rubber, 4 pens (2 black, 2 blue), 1 Picfare mathematical set, 1 long ruler";
+  }
+
+  const boardingExtra = isBoarding
+    ? `<li><strong>Boarding Personal Essentials:</strong> Mattress, 2 pairs of bedsheets, blanket, treated mosquito net, basin/bucket, jerrycan, bath &amp; washing soap, toothpaste &amp; toothbrush, towel, slippers, plate, cup, and spoon.</li>`
+    : "";
+
+  const win = window.open("", "_blank", "width=850,height=950");
+  win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>Admission Letter - ${name}</title>
+  <style>
+    body { font-family: "Times New Roman", Georgia, serif; color: #111; margin: 28px 38px; line-height: 1.45; font-size: 14px; }
+    .head { text-align: center; border-bottom: 3px double #14532d; padding-bottom: 10px; margin-bottom: 14px; }
+    .head img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 2px solid #eab308; }
+    .head h1 { margin: 4px 0 2px; font-size: 20px; color: #14532d; letter-spacing: 0.5px; }
+    .motto { font-weight: bold; color: #b45309; font-size: 12.5px; letter-spacing: 0.8px; }
+    .sub { font-size: 12px; color: #334155; }
+    .meta { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px; }
+    h2 { text-align: center; font-size: 16px; text-decoration: underline; margin: 12px 0; color: #14532d; }
+    .box { border: 1px solid #cbd5e1; background: #f8fafc; padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+    ul { margin: 6px 0 12px; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+    .sig { margin-top: 28px; display: flex; justify-content: space-between; }
+    .no-print { text-align: right; margin-bottom: 12px; }
+    @media print { .no-print { display: none; } body { margin: 14mm 16mm; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:8px 16px;background:#15803d;color:#fff;border:none;border-radius:5px;font-weight:bold;cursor:pointer;">Save as PDF / Print Letter</button>
+  </div>
+  <div class="head">
+    <img src="logo.png" onerror="this.style.display='none'" alt="School Crest" />
+    <h1>ACHOLI-NYEK PRIMARY SCHOOL</h1>
+    <div class="motto">"EDUCATION FOR DEVELOPMENT"</div>
+    <div class="sub">C/O P.O. BOX 252, GULU - OMORO DISTRICT | EMIS: 2A060180 | TEL: +256 783-498-202 | EMAIL: acholinyekprimary@gmail.com</div>
+  </div>
+
+  <div class="meta">
+    <div><strong>Our Ref:</strong> ANPS/ADM/2027/${cls.replace(/[^A-Z0-9]/g, "")}</div>
+    <div><strong>Date:</strong> ${today}</div>
+  </div>
+
+  <p><strong>To:</strong> ${guardian} ${phone ? "(" + phone + ")" : ""}</p>
+
+  <h2>OFFER OF ADMISSION FOR 2027 ACADEMIC YEAR</h2>
+
+  <p>Dear Parent / Guardian,</p>
+  <p>We are pleased to inform you that <strong>${name}</strong> (Sex: <strong>${sex}</strong>, Age: <strong>${age}</strong>) has been offered a vacancy in <strong>${cls} (${section} Section)</strong> at Acholi-Nyek Primary School for Term I, 2027.</p>
+
+  <div class="box">
+    <strong>Key 2027 Dates:</strong><br/>
+    &bull; <strong>Admission Forms &amp; Clearance:</strong> From Monday, 4th January, 2027<br/>
+    &bull; <strong>Term I Reporting / Opening Date:</strong> Monday, 1st February, 2027
+  </div>
+
+  <strong>1. Termly Fees Breakdown (${section} - ${cls}):</strong>
+  <ul>
+    <li><strong>Total Payable on Reporting:</strong> ${feeSummary}</li>
+  </ul>
+
+  <strong>2. Uniforms &amp; Sportswear (Uniforms &amp; Shoes Purchased at School):</strong>
+  <ul>
+    <li><strong>School Uniform Set:</strong> Regular Uniform (UGX 25,000/=) + Blue T-Shirt (UGX 17,000/=) = <strong>UGX 42,000/=</strong></li>
+    <li><strong>Footwear:</strong> 1 pair of black school shoes + ${socksColor} socks (from school)</li>
+    <li><strong>Sportswear (Uganda Crane):</strong> ${sportColor}</li>
+  </ul>
+
+  <strong>3. Food Contribution &amp; Scholastics:</strong>
+  <ul>
+    <li><strong>Food Items (${section}):</strong> ${foodReq}</li>
+    <li><strong>Scholastic Materials:</strong> ${booksReq}</li>
+    <li><strong>Sanitation:</strong> ${broomReq}</li>
+    ${boardingExtra}
+  </ul>
+
+  <p>Please report on time with all stated requirements and a copy of the pupil's previous school report / birth record. We look forward to partnering with you in nurturing your child's academic and moral growth.</p>
+
+  <div class="sig">
+    <div>
+      _______________________________<br/>
+      <strong>Headteacher</strong><br/>
+      Acholi-Nyek Primary School<br/>
+      Tel: +256 783-498-202
+    </div>
+    <div>
+      _______________________________<br/>
+      <strong>Parent / Guardian Signature &amp; Date</strong>
+    </div>
+  </div>
+</body>
+</html>`);
+  win.document.close();
+}
+ </script>
+  
 
 
 </body>
