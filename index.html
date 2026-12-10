@@ -209,6 +209,12 @@
     </form>
 
     <div id="authErrorBox" style="display:none;margin-top:10px;padding:8px 10px;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:0.84rem;"></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;">
+      <p style="margin:0 0 8px;font-size:0.84rem;color:#334155;font-weight:700;">Are you a Parent or Guardian applying for 2027?</p>
+      <button type="button" onclick="openParentAdmissionMode()" style="width:100%;padding:10px 12px;background:#b45309;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">
+        2027 Parent Admission Form &amp; Circular
+      </button>
+    </div>
   </div>
 </div>
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
@@ -415,6 +421,90 @@
     setInterval(() => window.anpsMove(1), 6000);
   }
 </script>
+  <!-- PARENT 2027 ADMISSION PORTAL (Public Mode) -->
+<section id="parentAdmissionPortal" style="display:none; width:100%; max-width:960px; margin:20px auto; padding:0 16px;">
+  <div class="card" style="border-top:4px solid #b45309;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <div>
+        <h2 style="margin:0; color:#14532d;">2027 Parent Online Admission Application</h2>
+        <p class="lead" style="margin:4px 0 0;">Complete your child's details below to register for 2027 (Term I opens Monday, 1st February, 2027) and download your Admission Letter &amp; Circular.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="circular-eot3-2026.pdf" download="ANPS_Circular_EOT3_2026.pdf" style="padding:8px 12px; background:#0f172a; color:#fde047; border-radius:6px; text-decoration:none; font-weight:700; font-size:0.86rem;">
+          &#11015; EOT III Circular (PDF)
+        </a>
+        <button type="button" class="secondary" onclick="returnToTeacherLogin()">Teacher Sign-In</button>
+      </div>
+    </div>
+
+    <form id="parentAdmissionForm" onsubmit="submitParentAdmission(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label for="pAdmName">Pupil Full Name *</label>
+          <input type="text" id="pAdmName" required placeholder="e.g., OKELLO DANIEL" />
+        </div>
+        <div class="field">
+          <label for="pAdmClass">Class Applied For *</label>
+          <select id="pAdmClass" required>
+            <option value="K.3 (Pre-Primary)">K.3 (Pre-Primary, Age 4-6)</option>
+            <option value="P.1">P.1</option>
+            <option value="P.2">P.2</option>
+            <option value="P.3">P.3</option>
+            <option value="P.4">P.4</option>
+            <option value="P.5">P.5</option>
+            <option value="P.6">P.6</option>
+            <option value="P.7">P.7</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pAdmSection">Section (Day / Boarding) *</label>
+          <select id="pAdmSection" required>
+            <option value="Day">Day</option>
+            <option value="Boarding">Boarding (P.5-P.7)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pAdmSex">Sex *</label>
+          <select id="pAdmSex" required>
+            <option value="M">Male (M)</option>
+            <option value="F">Female (F)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pAdmAge">Pupil Age (Years) *</label>
+          <input type="number" id="pAdmAge" min="3" max="20" required placeholder="e.g., 10" />
+        </div>
+        <div class="field">
+          <label for="pAdmGuardian">Parent / Guardian Full Name *</label>
+          <input type="text" id="pAdmGuardian" required placeholder="Full Name" />
+        </div>
+        <div class="field">
+          <label for="pAdmPhone">Parent / Guardian Phone *</label>
+          <input type="tel" id="pAdmPhone" required placeholder="+256 7..." />
+        </div>
+        <div class="field">
+          <label for="pAdmPrevSchool">Previous School (or Home)</label>
+          <input type="text" id="pAdmPrevSchool" placeholder="Previous school name" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="submit" id="btnParentSubmit" style="background:#15803d; padding:10px 16px;">
+          Submit 2027 Admission Application
+        </button>
+        <button type="button" onclick="downloadParentAdmissionLetter()" style="background:#b45309; padding:10px 16px;">
+          &#128196; Preview / Download Admission Letter
+        </button>
+      </div>
+    </form>
+
+    <div id="parentSuccessBox" style="display:none; margin-top:14px; padding:14px; border-radius:8px; background:#dcfce7; border:1px solid #22c55e; color:#14532d;">
+      <strong>Application Submitted Successfully!</strong><br/>
+      Reference ID: <span id="parentRefCode" style="font-weight:700;"></span><br/>
+      <span style="font-size:0.88rem;">Please click <strong>Preview / Download Admission Letter</strong> above to save or print your 2027 admission letter and requirements list, and report from Monday, 4th January, 2027 for clearance.</span>
+    </div>
+  </div>
+</section>
  
 
   <div class="container">
@@ -1765,6 +1855,83 @@ function generateAdmissionLetter() {
   win.document.close();
 }
  </script>
+  <script>
+function openParentAdmissionMode() {
+  document.getElementById("teacherAuthGate").style.display = "none";
+  document.getElementById("btnOpenDrawer").style.display = "none";
+  document.querySelector(".container").style.display = "none";
+  document.getElementById("parentAdmissionPortal").style.display = "block";
+}
+
+function returnToTeacherLogin() {
+  document.getElementById("parentAdmissionPortal").style.display = "none";
+  document.getElementById("btnOpenDrawer").style.display = "";
+  document.querySelector(".container").style.display = "";
+  document.getElementById("teacherAuthGate").style.display = "flex";
+}
+
+async function submitParentAdmission(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btnParentSubmit");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  const payload = {
+    pupilName: document.getElementById("pAdmName").value.trim().toUpperCase(),
+    classApplied: document.getElementById("pAdmClass").value,
+    section: document.getElementById("pAdmSection").value,
+    sex: document.getElementById("pAdmSex").value,
+    age: Number(document.getElementById("pAdmAge").value),
+    guardianName: document.getElementById("pAdmGuardian").value.trim(),
+    guardianPhone: document.getElementById("pAdmPhone").value.trim(),
+    previousSchool: document.getElementById("pAdmPrevSchool").value.trim() || "N/A",
+    source: "Parent Online Portal",
+    status: "Pending Review",
+    submittedDate: new Date().toISOString().slice(0, 10)
+  };
+
+  try {
+    let refId = "ANPS-2027-" + Math.floor(1000 + Math.random() * 9000);
+    if (window.firebase && firebase.firestore) {
+      const docRef = await firebase.firestore().collection("admissions_2027").add({
+        ...payload,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      refId = docRef.id.slice(0, 8).toUpperCase();
+    }
+    document.getElementById("parentRefCode").textContent = refId;
+    document.getElementById("parentSuccessBox").style.display = "block";
+    downloadParentAdmissionLetter(refId);
+  } catch (err) {
+    alert("Could not sync online right now (" + err.message + "). You can still download your Admission Letter below and bring it to school.");
+    downloadParentAdmissionLetter("OFFLINE-2027");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit 2027 Admission Application";
+  }
+}
+
+function downloadParentAdmissionLetter(refId = "ANPS-2027") {
+  // Copy parent form values into the main admission letter generator inputs if present, or generate directly
+  const map = {
+    admName: "pAdmName",
+    admClass: "pAdmClass",
+    admSection: "pAdmSection",
+    admSex: "pAdmSex",
+    admAge: "pAdmAge",
+    admGuardian: "pAdmGuardian",
+    admPhone: "pAdmPhone"
+  };
+  Object.entries(map).forEach(([targetId, sourceId]) => {
+    const target = document.getElementById(targetId);
+    const source = document.getElementById(sourceId);
+    if (target && source) target.value = source.value;
+  });
+  if (typeof generateAdmissionLetter === "function") {
+    generateAdmissionLetter();
+  }
+}
+  </script>
   
 
 
