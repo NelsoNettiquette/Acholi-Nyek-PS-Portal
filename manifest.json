@@ -1,21 +1,27 @@
 {
   "name": "Acholi-Nyek Primary School Portal",
   "short_name": "ANPS Portal",
-  "start_url": "/Acholi-Nyek-PS-Portal/",
-  "scope": "/Acholi-Nyek-PS-Portal/",
+  "description": "2027 admissions, circular downloads, grading, attendance, and asset accountability for Acholi-Nyek Primary School.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
   "theme_color": "#15803d",
+  "lang": "en",
+  "dir": "ltr",
   "icons": [
     {
       "src": "logo.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
