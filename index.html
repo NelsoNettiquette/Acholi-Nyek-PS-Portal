@@ -1942,6 +1942,50 @@ function downloadParentAdmissionLetter(refId = "ANPS-2027") {
     });
   }
 </script>
+  <script>
+(function initOfflineDataSupport() {
+  if (window.firebase && firebase.firestore) {
+    firebase.firestore().enablePersistence({ synchronizeTabs: true }).catch(() => {
+      // Persistence may already be active or blocked by multiple open tabs
+    });
+  }
+
+  const originalSubmit = window.submitParentAdmission;
+  window.submitParentAdmission = async function(e) {
+    e.preventDefault();
+    const record = {
+      pupilName: (document.getElementById("pAdmName")?.value || "").trim().toUpperCase(),
+      classApplied: document.getElementById("pAdmClass")?.value || "P.1",
+      section: document.getElementById("pAdmSection")?.value || "Day",
+      sex: document.getElementById("pAdmSex")?.value || "M",
+      age: Number(document.getElementById("pAdmAge")?.value || 0),
+      guardianName: (document.getElementById("pAdmGuardian")?.value || "").trim(),
+      guardianPhone: (document.getElementById("pAdmPhone")?.value || "").trim(),
+      previousSchool: (document.getElementById("pAdmPrevSchool")?.value || "").trim() || "N/A",
+      source: "Parent Online Portal",
+      status: "Pending Review",
+      submittedDate: new Date().toISOString().slice(0, 10),
+      localRef: "ANPS-2027-" + Math.floor(1000 + Math.random() * 9000)
+    };
+
+    const existing = JSON.parse(localStorage.getItem("anps_offline_admissions_2027") || "[]");
+    existing.push(record);
+    localStorage.setItem("anps_offline_admissions_2027", JSON.stringify(existing));
+
+    if (typeof originalSubmit === "function") {
+      return originalSubmit(e);
+    }
+
+    const refSpan = document.getElementById("parentRefCode");
+    const successBox = document.getElementById("parentSuccessBox");
+    if (refSpan) refSpan.textContent = record.localRef;
+    if (successBox) successBox.style.display = "block";
+    if (typeof downloadParentAdmissionLetter === "function") {
+      downloadParentAdmissionLetter();
+    }
+  };
+})();
+  </script>
 
 </body>
 </html>
