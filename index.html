@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Acholi-Nyek Primary School - School &amp; Admission Portal</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#15803d">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1353,6 +1355,9 @@
 
       renderAdmissions();
     })();
+    if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
   </script>
 
   <script type="module">
