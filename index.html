@@ -316,7 +316,7 @@
     height: 100%;
     object-fit: cover;
     transform: scale(1);
-    transition: transform 6.5s ease-out;
+    transition: transform 10s ease-out;
   }
   .anps-slide.active img {
     transform: scale(1.09);
@@ -360,6 +360,85 @@
       badge: "Community Spirit",
       title: "Sharing Moments of Joy",
       caption: "School leaders celebrating together alongside pupils and staff during a memorable campus gathering."
+    }
+  ];
+
+  let anpsIdx = 0;
+  const slidesContainer = document.getElementById("anps-slides");
+
+  if (slidesContainer) {
+    anpsGalleryData.forEach((item, i) => {
+      const div = document.createElement("div");
+      div.className = "anps-slide" + (i === 0 ? " active" : "");
+      div.innerHTML = `<img src="${item.src}" alt="${item.title}" loading="lazy">`;
+      slidesContainer.appendChild(div);
+    });
+
+    function renderAnpsSlide(index) {
+      const slides = document.querySelectorAll(".anps-slide");
+      slides.forEach((s, i) => s.classList.toggle("active", i === index));
+      document.getElementById("anps-badge").textContent = anpsGalleryData[index].badge;
+      document.getElementById("anps-title").textContent = anpsGalleryData[index].title;
+      document.getElementById("anps-caption").textContent = anpsGalleryData[index].caption;
+    }
+
+    window.anpsMove = function(step) {
+      anpsIdx = (anpsIdx + step + anpsGalleryData.length) % anpsGalleryData.length;
+      renderAnpsSlide(anpsIdx);
+    };
+
+    renderAnpsSlide(0);
+    setInterval(() => window.anpsMove(1), 6000);
+  }
+</script>
+  <style>
+  .anps-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.1s ease-in-out;
+  }
+  .anps-slide.active {
+    opacity: 1;
+    z-index: 1;
+  }
+  .anps-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1);
+    transition: transform 10s ease-out;
+  }
+  .anps-slide.active img {
+    transform: scale(1.09);
+  }
+</style>
+
+<script>
+  const anpsGalleryData = [
+    {
+      src: "gallery/ball%20officer.jpg",
+      badge: "Sports & Wellness",
+      title: "Empowering Co-Curricular Growth",
+      caption: "School staff presenting footballs to a learner, encouraging physical education, teamwork, and balanced student development alongside classroom academics."
+    },
+    {
+      src: "gallery/cakescutting.jpg",
+      badge: "School Milestone",
+      title: "Community Fellowship & Celebration",
+      caption: "Staff, visiting clergy, and pupils gathering around the table to cut a commemorative cake together in gratitude and unity."
+    },
+    {
+      src: "gallery/hear%20of%20humility.jpg",
+      badge: "Servant Leadership",
+      title: "A Heart of Humility & Care",
+      caption: "Sharing cake with pupils and colleagues—reflecting warmth, humility, and a supportive school family at Acholi-Nyek Primary School."
+    },
+    {
+      src: "gallery/school%20rear%20view.jpg",
+      badge: "Campus Overview",
+      title: "Our Compound & Whole-School Gathering",
+      caption: "A broad view across the classroom blocks and courtyard as learners sit attentively along the verandas during a campus-wide assembly."
     }
   ];
 
