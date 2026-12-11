@@ -1986,6 +1986,138 @@ function downloadParentAdmissionLetter(refId = "ANPS-2027") {
   };
 })();
   </script>
+<script>
+(function initTeacherAdmissionsFeed() {
+  function getLocalPendingAdmissions() {
+    try {
+      return JSON.parse(localStorage.getItem("anps_offline_admissions_2027") || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
 
+  function formatDateCell(item) {
+    if (item.submittedDate) return item.submittedDate;
+    if (item.createdAt && typeof item.createdAt.toDate === "function") {
+      return item.createdAt.toDate().toISOString().slice(0, 10);
+    }
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  window.openLetterForAdmission = function(record) {
+    const fields = {
+      admName: record.pupilName || "",
+      admClass: record.classApplied || "P.1",
+      admSection: record.section || "Day",
+      admSex: record.sex || "M",
+      admAge: record.age || "",
+      admGuardian: record.guardianName || "",
+      admPhone: record.guardianPhone || ""
+    };
+    Object.entries(fields).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    if (typeof generateAdmissionLetter === "function") {
+      generateAdmissionLetter();
+    } else {
+      alert("Admission letter generator function is not loaded yet.");
+    }
+  };
+
+  function renderAdmissionsTable(cloudRows) {
+    const tbody = document.getElementById("admissionsBody");
+    if (!tbody) return;
+
+    const localRows = getLocalPendingAdmissions();
+    const merged = [
+      ...cloudRows.map((r) => ({ ...r, _origin: "Cloud" })),
+      ...localRows
+        .filter((lr) => !cloudRows.some((cr) =>
+          cr.pupilName === lr.pupilName &&
+          cr.guardianPhone === lr.guardianPhone &&
+          cr.submittedDate === lr.submittedDate
+        ))
+        .map((r) => ({ ...r, _origin: "Offline Queue" }))
+    ];
+
+    tbody.innerHTML = "";
+    if (merged.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" class="center-align" style="color:#64748b;padding:14px;">No 2027 admission applications yet.</td></tr>`;
+      return;
+    }
+
+    merged.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      const guardianText = [item.guardianName, item.guardianPhone].filter(Boolean).join(" | ");
+      const statusBadge = item.status
+        ? ` <span style="font-size:0.75rem;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;">${item.status}</span>`
+        : "";
+
+      tr.innerHTML = `
+        <td class="center-align">${idx + 1}</td>
+        <td class="left-align"><strong>${item.pupilName || ""}</strong>${statusBadge}</td>
+        <td class="center-align">${item.classApplied || ""}</td>
+        <td class="center-align">${item.section || ""}</td>
+        <td class="center-align">${item.sex || ""}</td>
+        <td class="center-align">${item.age || ""}</td>
+        <td class="left-align">${guardianText}</td>
+        <td class="center-align">${formatDateCell(item)}</td>
+        <td class="center-align no-print">
+          <button type="button" class="secondary" style="padding:5px 8px;font-size:0.8rem;" onclick='openLetterForAdmission(${JSON.stringify({
+            pupilName: item.pupilName,
+            classApplied: item.classApplied,
+            section: item.section,
+            sex: item.sex,
+            age: item.age,
+            guardianName: item.guardianName,
+            guardianPhone: item.guardianPhone
+          }).replace(/'/g, "&apos;")})'>Letter</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function startFirestoreListener() {
+    if (!(window.firebase && firebase.auth && firebase.firestore)) {
+      renderAdmissionsTable([]);
+      return;
+    }
+
+    firebase.auth().onAuthStateChanged((user) => {
+      if (!user) {
+        renderAdmissionsTable([]);
+        return;
+      }
+      firebase.firestore()
+        .collection("admissions_2027")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(
+          (snap) => {
+            const rows = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+            renderAdmissionsTable(rows);
+          },
+          () => {
+            // Fallback without orderBy if a document lacks createdAt timestamp
+            firebase.firestore()
+              .collection("admissions_2027")
+              .get()
+              .then((snap) => {
+                const rows = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                renderAdmissionsTable(rows);
+              })
+              .catch(() => renderAdmissionsTable([]));
+          }
+        );
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", startFirestoreListener);
+  if (document.readyState !== "loading") {
+    startFirestoreListener();
+  }
+})();
+    </script>
 </body>
 </html>
