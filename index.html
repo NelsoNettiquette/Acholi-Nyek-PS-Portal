@@ -2121,5 +2121,34 @@ function downloadParentAdmissionLetter(refId = "ANPS-2027") {
   }
 })();
     </script>
+  function startAdmissionFeePayment({ docId, pupilName, guardianName, guardianPhone }) {
+  if (typeof FlutterwaveCheckout !== "function") {
+    alert("Payment gateway did not load. Check your internet connection and try again.");
+    return;
+  }
+
+  FlutterwaveCheckout({
+    public_key: "FLWPUBK_TEST-REPLACE_WITH_YOUR_PUBLIC_KEY",
+    tx_ref: "ANPS-ADM-" + docId + "-" + Date.now(),
+    amount: 3000,
+    currency: "UGX",
+    payment_options: "mobilemoneyuganda, card",
+    customer: {
+      email: "admissions@acholinyek.edu", // or optional parent email input
+      phone_number: guardianPhone,
+      name: guardianName
+    },
+    customizations: {
+      title: "Acholi-Nyek Primary School",
+      description: "2027 Admission Processing Fee - " + pupilName,
+      logo: "https://nelsonettiquette.github.io/Acholi-Nyek-PS-Portal/logo.png"
+    },
+    callback: function (response) {
+      // Wait for server webhook confirmation before treating as final
+      alert("Payment submitted (Ref: " + response.transaction_id + "). Your admission letter will unlock once verified.");
+    },
+    onclose: function () {}
+  });
+}
 </body>
 </html>
