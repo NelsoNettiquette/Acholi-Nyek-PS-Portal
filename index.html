@@ -2121,7 +2121,8 @@ function downloadParentAdmissionLetter(refId = "ANPS-2027") {
   }
 })();
     </script>
-  function startAdmissionFeePayment({ docId, pupilName, guardianName, guardianPhone }) {
+   <script>
+function startAdmissionFeePayment({ docId, pupilName, guardianName, guardianPhone }) {
   if (typeof FlutterwaveCheckout !== "function") {
     alert("Payment gateway did not load. Check your internet connection and try again.");
     return;
@@ -2134,7 +2135,7 @@ function downloadParentAdmissionLetter(refId = "ANPS-2027") {
     currency: "UGX",
     payment_options: "mobilemoneyuganda, card",
     customer: {
-      email: "admissions@acholinyek.edu", // or optional parent email input
+      email: "admissions@acholinyek.edu",
       phone_number: guardianPhone,
       name: guardianName
     },
@@ -2144,11 +2145,13 @@ function downloadParentAdmissionLetter(refId = "ANPS-2027") {
       logo: "https://nelsonettiquette.github.io/Acholi-Nyek-PS-Portal/logo.png"
     },
     callback: function (response) {
-      // Wait for server webhook confirmation before treating as final
       alert("Payment submitted (Ref: " + response.transaction_id + "). Your admission letter will unlock once verified.");
     },
     onclose: function () {}
   });
 }
+</script>
+</body>
+
 </body>
 </html>
