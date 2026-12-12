@@ -216,6 +216,32 @@
       <button type="button" onclick="openParentAdmissionMode()" style="width:100%;padding:10px 12px;background:#b45309;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">
         2027 Parent Admission Form &amp; Circular
       </button>
+      <!-- UGX 3,000 ADMISSION PROCESSING FEE BOX -->
+<div style="margin:14px 0; padding:14px; border-radius:8px; background:#fefce8; border:1px solid #f59e0b; color:#78350f;">
+  <strong style="display:block; font-size:0.98rem; margin-bottom:6px;">
+    Step 2: Admission Processing Fee — UGX 3,000
+  </strong>
+  <p style="margin:0 0 8px; font-size:0.88rem; line-height:1.45;">
+    Pay <strong>UGX 3,000</strong> via Mobile Money before submitting:
+  </p>
+  <ul style="margin:0 0 10px 18px; padding:0; font-size:0.86rem; line-height:1.5;">
+    <li><strong>MTN MoMo Pay:</strong> Dial <code>*165*3#</code> &rarr; Merchant Code: <strong>REPLACE_MTN_CODE</strong> (Acholi-Nyek Primary School)</li>
+    <li><strong>Airtel Money:</strong> Dial <code>*185*9#</code> &rarr; Merchant Code: <strong>REPLACE_AIRTEL_CODE</strong> (Acholi-Nyek Primary School)</li>
+  </ul>
+  <div class="form-grid" style="margin-top:8px;">
+    <div class="field">
+      <label for="pAdmPayNetwork">Payment Network Used *</label>
+      <select id="pAdmPayNetwork" required>
+        <option value="MTN MoMo">MTN Mobile Money</option>
+        <option value="Airtel Money">Airtel Money</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="pAdmTxId">Mobile Money Transaction ID / Receipt No. *</label>
+      <input type="text" id="pAdmTxId" required placeholder="e.g., MP261212.0830.A12345" />
+    </div>
+  </div>
+</div>
     </div>
   </div>
 </div>
