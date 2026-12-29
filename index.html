@@ -2178,6 +2178,318 @@ function startAdmissionFeePayment({ docId, pupilName, guardianName, guardianPhon
 }
 </script>
 </body>
+<!-- ==================== BURSAR FINANCIAL MANAGEMENT PANEL ==================== -->
+<section id="bursarFinancePanel" style="display:none; max-width:1100px; margin:20px auto; padding:16px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+    <div>
+      <h2 style="margin:0; color:#14532d; font-size:1.3rem;">Bursar Financial Management & Payments</h2>
+      <small id="bursarUserLabel" style="color:#475569;">Live sync with shared school register</small>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <select id="bursarFilterClass" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+        <option value="ALL">All Classes</option>
+        <option value="Baby">Baby</option>
+        <option value="Middle">Middle</option>
+        <option value="Top">Top</option>
+        <option value="P.1">P.1</option>
+        <option value="P.2">P.2</option>
+        <option value="P.3">P.3</option>
+        <option value="P.4">P.4</option>
+        <option value="P.5">P.5</option>
+        <option value="P.6">P.6</option>
+        <option value="P.7">P.7</option>
+      </select>
+      <select id="bursarFilterStatus" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+        <option value="ALL">All Statuses</option>
+        <option value="Pending Verification">Pending Verification</option>
+        <option value="Partial">Partial</option>
+        <option value="Paid">Paid</option>
+      </select>
+      <input type="text" id="bursarSearch" placeholder="Search pupil or TxID..." style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; min-width:180px;" />
+    </div>
+  </div>
 
+  <!-- Summary Cards -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:14px;">
+    <div style="padding:12px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0;">
+      <div style="font-size:0.8rem; color:#64748b;">Total Pupils</div>
+      <div id="statTotalPupils" style="font-size:1.35rem; font-weight:700; color:#0f172a;">0</div>
+    </div>
+    <div style="padding:12px; border-radius:8px; background:#dcfce7; border:1px solid #86efac;">
+      <div style="font-size:0.8rem; color:#166534;">Total Collected (UGX)</div>
+      <div id="statTotalCollected" style="font-size:1.35rem; font-weight:700; color:#14532d;">0</div>
+    </div>
+    <div style="padding:12px; border-radius:8px; background:#fee2e2; border:1px solid #fca5a5;">
+      <div style="font-size:0.8rem; color:#991b1b;">Outstanding Balance (UGX)</div>
+      <div id="statTotalBalance" style="font-size:1.35rem; font-weight:700; color:#7f1d1d;">0</div>
+    </div>
+    <div style="padding:12px; border-radius:8px; background:#fef3c7; border:1px solid #fcd34d;">
+      <div style="font-size:0.8rem; color:#92400e;">Pending Verification</div>
+      <div id="statPendingCount" style="font-size:1.35rem; font-weight:700; color:#78350f;">0</div>
+    </div>
+  </div>
+
+  <!-- Live Payments Table -->
+  <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+      <thead>
+        <tr style="background:#14532d; color:#ffffff; text-align:left;">
+          <th style="padding:9px;">#</th>
+          <th style="padding:9px;">Pupil & Class</th>
+          <th style="padding:9px;">MoMo / TxID</th>
+          <th style="padding:9px;">Paid (UGX)</th>
+          <th style="padding:9px;">Balance (UGX)</th>
+          <th style="padding:9px;">Receipt No.</th>
+          <th style="padding:9px;">Status</th>
+          <th style="padding:9px;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="bursarPaymentsBody">
+        <tr><td colspan="8" style="padding:14px; text-align:center; color:#64748b;">Sign in as Bursar or Admin to load payment records.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Verify / Record Payment Modal -->
+<div id="bursarPayModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; align-items:center; justify-content:center; padding:12px;">
+  <div style="background:#fff; width:100%; max-width:420px; border-radius:10px; padding:18px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 6px; color:#14532d;">Verify / Update Payment</h3>
+    <p id="modalPupilTitle" style="margin:0 0 12px; font-size:0.9rem; color:#475569;"></p>
+
+    <input type="hidden" id="modalPupilId" />
+    <label style="display:block; font-size:0.85rem; margin-bottom:4px;">Expected Fee (UGX)</label>
+    <input type="number" id="modalExpectedFee" min="0" style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" />
+
+    <label style="display:block; font-size:0.85rem; margin-bottom:4px;">Amount Paid (UGX)</label>
+    <input type="number" id="modalAmountPaid" min="0" style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" />
+
+    <label style="display:block; font-size:0.85rem; margin-bottom:4px;">Receipt / Voucher No.</label>
+    <input type="text" id="modalReceiptNo" placeholder="e.g., RCPT-2027-001" style="width:100%; padding:8px; margin-bottom:14px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;" />
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" onclick="closeBursarModal()" style="padding:8px 12px; background:#e2e8f0; color:#1e293b; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
+      <button type="button" onclick="saveBursarPayment()" style="padding:8px 14px; background:#15803d; color:#fff; border:none; border-radius:6px; cursor:pointer;">Save & Verify</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initBursarModule() {
+  let allPupils = [];
+  let currentStaff = null;
+
+  const fmt = (n) => Number(n || 0).toLocaleString("en-UG");
+
+  function getFilteredRows() {
+    const cls = document.getElementById("bursarFilterClass")?.value || "ALL";
+    const status = document.getElementById("bursarFilterStatus")?.value || "ALL";
+    const q = (document.getElementById("bursarSearch")?.value || "").trim().toLowerCase();
+
+    return allPupils.filter((p) => {
+      if (cls !== "ALL" && p.className !== cls) return false;
+      if (status !== "ALL" && (p.paymentStatus || "Pending Verification") !== status) return false;
+      if (q) {
+        const hay = `${p.pupilName || ""} ${p.transactionId || ""} ${p.receiptNo || ""} ${p.guardianPhone || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderBursarTable() {
+    const tbody = document.getElementById("bursarPaymentsBody");
+    if (!tbody) return;
+
+    const rows = getFilteredRows();
+
+    let totalCollected = 0;
+    let totalBalance = 0;
+    let pendingCount = 0;
+    allPupils.forEach((p) => {
+      totalCollected += Number(p.amountPaidUGX || 0);
+      totalBalance += Number(p.balanceUGX || 0);
+      if ((p.paymentStatus || "Pending Verification") === "Pending Verification") pendingCount++;
+    });
+
+    document.getElementById("statTotalPupils").textContent = allPupils.length;
+    document.getElementById("statTotalCollected").textContent = fmt(totalCollected);
+    document.getElementById("statTotalBalance").textContent = fmt(totalBalance);
+    document.getElementById("statPendingCount").textContent = pendingCount;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="padding:14px; text-align:center; color:#64748b;">No matching pupil records found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    rows.forEach((p, idx) => {
+      const st = p.paymentStatus || "Pending Verification";
+      const badgeColor = st === "Paid"
+        ? "background:#dcfce7;color:#166534;"
+        : st === "Partial"
+          ? "background:#e0f2fe;color:#075985;"
+          : "background:#fef3c7;color:#92400e;";
+
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid #e2e8f0";
+      tr.innerHTML = `
+        <td style="padding:8px;">${idx + 1}</td>
+        <td style="padding:8px;">
+          <strong>${p.pupilName || ""}</strong><br/>
+          <small style="color:#64748b;">${p.className || ""} (${p.section || "Day"})</small>
+        </td>
+        <td style="padding:8px;">
+          <small>${p.paymentNetwork || "MoMo"}</small><br/>
+          <code>${p.transactionId || "—"}</code>
+        </td>
+        <td style="padding:8px; font-weight:600; color:#14532d;">${fmt(p.amountPaidUGX)}</td>
+        <td style="padding:8px; font-weight:600; color:#991b1b;">${fmt(p.balanceUGX)}</td>
+        <td style="padding:8px;">${p.receiptNo || "—"}</td>
+        <td style="padding:8px;"><span style="padding:3px 7px; border-radius:4px; font-size:0.78rem; ${badgeColor}">${st}</span></td>
+        <td style="padding:8px; white-space:nowrap;">
+          <button type="button" onclick="openBursarModal('${p.id}')" style="padding:5px 8px; font-size:0.78rem; background:#15803d; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:4px;">Verify</button>
+          <button type="button" onclick="printBursarReceipt('${p.id}')" style="padding:5px 8px; font-size:0.78rem; background:#334155; color:#fff; border:none; border-radius:4px; cursor:pointer;">Receipt</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.openBursarModal = function(pupilId) {
+    const p = allPupils.find((x) => x.id === pupilId);
+    if (!p) return;
+    const expected = Number(p.amountPaidUGX || 0) + Number(p.balanceUGX || 0);
+    document.getElementById("modalPupilId").value = p.id;
+    document.getElementById("modalPupilTitle").textContent = `${p.pupilName} — ${p.className} (${p.section || "Day"})`;
+    document.getElementById("modalExpectedFee").value = expected || "";
+    document.getElementById("modalAmountPaid").value = p.amountPaidUGX || "";
+    document.getElementById("modalReceiptNo").value = p.receiptNo || "";
+    document.getElementById("bursarPayModal").style.display = "flex";
+  };
+
+  window.closeBursarModal = function() {
+    document.getElementById("bursarPayModal").style.display = "none";
+  };
+
+  window.saveBursarPayment = async function() {
+    const id = document.getElementById("modalPupilId").value;
+    const expectedFeeUGX = Number(document.getElementById("modalExpectedFee").value || 0);
+    const amountPaidUGX = Number(document.getElementById("modalAmountPaid").value || 0);
+    const receiptNo = document.getElementById("modalReceiptNo").value.trim();
+
+    if (!currentStaff || !["bursar", "admin"].includes(currentStaff.role)) {
+      alert("Only the Bursar or Admin can verify payments.");
+      return;
+    }
+
+    const balanceUGX = Math.max(expectedFeeUGX - amountPaidUGX, 0);
+    const paymentStatus = amountPaidUGX >= expectedFeeUGX && expectedFeeUGX > 0
+      ? "Paid"
+      : amountPaidUGX > 0
+        ? "Partial"
+        : "Pending Verification";
+
+    try {
+      await firebase.firestore().collection("pupils").doc(id).update({
+        amountPaidUGX,
+        balanceUGX,
+        receiptNo,
+        paymentStatus,
+        verifiedBy: currentStaff.name || currentStaff.email,
+        verifiedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      await firebase.firestore().collection("audit_logs").add({
+        action: "PAYMENT_VERIFIED",
+        pupilId: id,
+        amountPaidUGX,
+        balanceUGX,
+        receiptNo,
+        paymentStatus,
+        byUid: currentStaff.uid,
+        byName: currentStaff.name || currentStaff.email,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      closeBursarModal();
+    } catch (err) {
+      alert("Could not save payment: " + err.message);
+    }
+  };
+
+  window.printBursarReceipt = function(pupilId) {
+    const p = allPupils.find((x) => x.id === pupilId);
+    if (!p) return;
+    const win = window.open("", "_blank", "width=460,height=600");
+    win.document.write(`
+      <html><head><title>Receipt - ${p.pupilName}</title></head>
+      <body style="font-family:Arial,sans-serif; padding:20px; color:#0f172a;">
+        <h2 style="margin:0; color:#14532d;">Acholi-Nyek Primary School</h2>
+        <p style="margin:2px 0 14px; font-size:0.85rem;">Official Payment Receipt — 2027</p>
+        <hr/>
+        <p><strong>Receipt No:</strong> ${p.receiptNo || "PENDING"}</p>
+        <p><strong>Pupil Name:</strong> ${p.pupilName || ""}</p>
+        <p><strong>Class / Section:</strong> ${p.className || ""} (${p.section || "Day"})</p>
+        <p><strong>MoMo / TxID:</strong> ${p.transactionId || "—"}</p>
+        <p><strong>Amount Paid:</strong> UGX ${fmt(p.amountPaidUGX)}</p>
+        <p><strong>Balance:</strong> UGX ${fmt(p.balanceUGX)}</p>
+        <p><strong>Status:</strong> ${p.paymentStatus || "Pending Verification"}</p>
+        <p><strong>Verified By:</strong> ${p.verifiedBy || "—"}</p>
+        <hr/>
+        <p style="font-size:0.8rem; color:#64748b;">Printed: ${new Date().toLocaleString()}</p>
+        <script>window.print();<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  };
+
+  function bindFilters() {
+    ["bursarFilterClass", "bursarFilterStatus", "bursarSearch"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", renderBursarTable);
+      if (el) el.addEventListener("change", renderBursarTable);
+    });
+  }
+
+  function startBursarListener() {
+    if (!(window.firebase && firebase.auth && firebase.firestore)) return;
+    bindFilters();
+
+    firebase.auth().onAuthStateChanged(async (user) => {
+      const panel = document.getElementById("bursarFinancePanel");
+      if (!user) {
+        if (panel) panel.style.display = "none";
+        return;
+      }
+
+      const roleSnap = await firebase.firestore().collection("users").doc(user.uid).get();
+      const roleData = roleSnap.exists ? roleSnap.data() : { role: "teacher" };
+      currentStaff = { uid: user.uid, email: user.email, ...roleData };
+
+      if (!["bursar", "admin"].includes(currentStaff.role)) {
+        if (panel) panel.style.display = "none";
+        return;
+      }
+
+      if (panel) panel.style.display = "block";
+      document.getElementById("bursarUserLabel").textContent =
+        `Signed in as ${currentStaff.name || currentStaff.email} (${currentStaff.role.toUpperCase()})`;
+
+      firebase.firestore()
+        .collection("pupils")
+        .orderBy("createdAt", "desc")
+        .onSnapshot((snap) => {
+          allPupils = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderBursarTable();
+        });
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", startBursarListener);
+  if (document.readyState !== "loading") startBursarListener();
+})();
+</script>
+<!-- ==================== END BURSAR MODULE ==================== -->
 </body>
 </html>
